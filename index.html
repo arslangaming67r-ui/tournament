@@ -51,33 +51,98 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
 
 /* ===== Animations ===== */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes popIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
-@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(249,115,22,0.3)); } 50% { filter: drop-shadow(0 0 12px rgba(249,115,22,0.9)); } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes slideLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(249,115,22,0.3)); } 50% { filter: drop-shadow(0 0 14px rgba(249,115,22,1)); } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-9px) rotate(6deg); } }
+@keyframes gradientMove { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes shine { 0% { left: -80%; } 40%, 100% { left: 130%; } }
+@keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 6px rgba(239,68,68,0.3); } 50% { box-shadow: 0 0 24px rgba(249,115,22,0.85); } }
+@keyframes bellRing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(30deg); } 30% { transform: rotate(-26deg); } 45% { transform: rotate(20deg); } 60% { transform: rotate(-14deg); } 75% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+@keyframes bounceSmall { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+@keyframes grow { from { width: 0; } }
 
-/* Page aur login screen */
+/* Page, header aur bottom menu */
 #mainApp { animation: fadeIn 0.5s ease backwards; }
-#authScreen > div, main > div { animation: fadeUp 0.45s ease backwards; }
+header { animation: slideDown 0.6s ease backwards; }
+#mainApp > div.fixed { animation: slideUp 0.6s ease backwards; }
+#authScreen > div { animation: popIn 0.7s ease backwards; }
+main > div { animation: fadeUp 0.5s ease backwards; }
+main h2 { animation: slideLeft 0.5s ease backwards; }
+#loginDiv, #signupDiv { animation: slideLeft 0.4s ease backwards; }
 
 /* Cards aik ke baad aik */
-#tournamentList > *, #myTournamentList > *, #notificationsList > *, #leaderboardList > *, #transactionHistory > * { animation: fadeUp 0.45s ease backwards; }
-#tournamentList > :nth-child(2), #myTournamentList > :nth-child(2), #notificationsList > :nth-child(2), #leaderboardList > :nth-child(2), #transactionHistory > :nth-child(2) { animation-delay: 0.08s; }
-#tournamentList > :nth-child(3), #myTournamentList > :nth-child(3), #notificationsList > :nth-child(3), #leaderboardList > :nth-child(3), #transactionHistory > :nth-child(3) { animation-delay: 0.16s; }
-#tournamentList > :nth-child(n+4), #myTournamentList > :nth-child(n+4), #notificationsList > :nth-child(n+4), #leaderboardList > :nth-child(n+4), #transactionHistory > :nth-child(n+4) { animation-delay: 0.24s; }
+#tournamentList > *, #myTournamentList > * { animation: fadeUp 0.6s ease backwards; }
+#notificationsList > *, #leaderboardList > *, #transactionHistory > * { animation: slideLeft 0.5s ease backwards; }
+#tournamentList > :nth-child(2), #myTournamentList > :nth-child(2), #notificationsList > :nth-child(2), #leaderboardList > :nth-child(2), #transactionHistory > :nth-child(2) { animation-delay: 0.1s; }
+#tournamentList > :nth-child(3), #myTournamentList > :nth-child(3), #notificationsList > :nth-child(3), #leaderboardList > :nth-child(3), #transactionHistory > :nth-child(3) { animation-delay: 0.2s; }
+#tournamentList > :nth-child(4), #myTournamentList > :nth-child(4), #notificationsList > :nth-child(4), #leaderboardList > :nth-child(4), #transactionHistory > :nth-child(4) { animation-delay: 0.3s; }
+#tournamentList > :nth-child(n+5), #myTournamentList > :nth-child(n+5), #notificationsList > :nth-child(n+5), #leaderboardList > :nth-child(n+5), #transactionHistory > :nth-child(n+5) { animation-delay: 0.4s; }
+#profilePage > * { animation: fadeUp 0.5s ease backwards; }
+#profilePage > :nth-child(2) { animation-delay: 0.1s; }
+#profilePage > :nth-child(3) { animation-delay: 0.2s; }
+#profilePage > :nth-child(4) { animation-delay: 0.3s; }
 
 /* Popups */
 #depositModal, #withdrawModal, #joinModal, #bannedScreen { animation: fadeIn 0.25s ease backwards; }
-#depositModal > div, #withdrawModal > div, #joinModal > div, #bannedScreen > div { animation: popIn 0.3s ease backwards; }
+#depositModal > div, #withdrawModal > div, #joinModal > div, #bannedScreen > div { animation: popIn 0.4s ease backwards; }
 
-/* Logo, title aur buttons */
-#authScreen .fa-gamepad { animation: float 2.5s ease-in-out infinite; }
-#authScreen h1, header h1 { animation: glow 2.5s ease-in-out infinite; }
+/* Logo, titles aur icons */
+#authScreen .fa-gamepad { display: inline-block; animation: float 2.5s ease-in-out infinite; }
+#authScreen h1, header h1 { background-size: 200% auto; animation: gradientMove 2s linear infinite alternate, glow 2.5s ease-in-out infinite; }
+header .fa-bell { display: inline-block; transform-origin: top center; }
+header .fa-bell.ringing { animation: bellRing 0.8s ease 4; }
+#notifBadge { animation: beat 1s ease infinite; }
+.fa-fire, .fa-trophy { display: inline-block; animation: bounceSmall 1.2s ease-in-out infinite; }
+.fa-wallet, .fa-whatsapp { display: inline-block; animation: beat 2s ease-in-out infinite; }
+#avatarCircle { animation: pulseGlow 2s ease-in-out infinite; }
+
+/* Progress bar */
+#tournamentList .h-full { animation: grow 1.2s ease; }
+
+/* Buttons */
 button { transition: all 0.2s ease; }
-button:active { transform: scale(0.95); }
-.glass-card:hover { transform: translateY(-3px); }
-.tab-btn.active i { display: inline-block; animation: popIn 0.35s ease; }
+button:hover { filter: brightness(1.15); }
+button:active { transform: scale(0.92); }
+button.bg-gradient-to-r { position: relative; overflow: hidden; }
+button.bg-gradient-to-r::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent); transform: skewX(-20deg); pointer-events: none; animation: shine 2.8s ease infinite; }
+#tournamentList button[onclick^="joinTournament"] { animation: pulseGlow 1.6s ease-in-out infinite; }
+
+/* Cards aur inputs */
+.glass-card:hover { transform: translateY(-5px) scale(1.01); }
+input, select { transition: all 0.25s ease; }
+input:focus, select:focus { transform: scale(1.02); box-shadow: 0 0 16px rgba(249,115,22,0.4); }
+.tab-btn.active { animation: pulseGlow 2s ease-in-out infinite; }
+.tab-btn.active i { display: inline-block; animation: popIn 0.4s ease; }
+
+/* Leaderboard top 3 */
+@keyframes goldGlow { 0%, 100% { box-shadow: 0 0 8px rgba(251,191,36,0.4); transform: scale(1); } 50% { box-shadow: 0 0 30px rgba(251,191,36,0.95); transform: scale(1.03); } }
+@keyframes silverFloat { 0%, 100% { box-shadow: 0 0 6px rgba(203,213,225,0.3); transform: translateY(0); } 50% { box-shadow: 0 0 22px rgba(203,213,225,0.85); transform: translateY(-4px); } }
+@keyframes bronzeSway { 0%, 100% { box-shadow: 0 0 6px rgba(234,88,12,0.3); transform: translateX(0); } 50% { box-shadow: 0 0 20px rgba(234,88,12,0.85); transform: translateX(5px); } }
+@keyframes crown { 0%, 100% { transform: rotate(-15deg) scale(1); } 50% { transform: rotate(15deg) scale(1.3); } }
+#leaderboardList > .lb-top { position: relative; overflow: hidden; border-width: 2px; }
+#leaderboardList > .lb-top::after { content: ""; position: absolute; top: 0; left: -80%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.18), transparent); pointer-events: none; animation: shine 2.5s ease infinite; }
+#leaderboardList > .lb-1 { border-color: #fbbf24; background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(20,16,8,0.95)); animation: slideLeft 0.5s ease backwards, goldGlow 1.6s ease-in-out 0.5s infinite; }
+#leaderboardList > .lb-2 { border-color: #cbd5e1; background: linear-gradient(135deg, rgba(203,213,225,0.22), rgba(14,16,20,0.95)); animation: slideLeft 0.5s ease 0.1s backwards, silverFloat 2s ease-in-out 0.6s infinite; }
+#leaderboardList > .lb-3 { border-color: #ea580c; background: linear-gradient(135deg, rgba(234,88,12,0.25), rgba(20,12,8,0.95)); animation: slideLeft 0.5s ease 0.2s backwards, bronzeSway 2.2s ease-in-out 0.7s infinite; }
+.lb-1 .lb-photo { border-color: #fbbf24 !important; }
+.lb-2 .lb-photo { border-color: #cbd5e1 !important; }
+.lb-3 .lb-photo { border-color: #ea580c !important; }
+.lb-top .lb-rank { animation: crown 1.4s ease-in-out infinite; }
+
+/* Tab badalne ki animation */
+@keyframes pageFromRight { from { opacity: 0; transform: perspective(900px) translateX(80px) rotateY(-18deg) scale(0.92); } to { opacity: 1; transform: perspective(900px) translateX(0) rotateY(0) scale(1); } }
+@keyframes pageFromLeft { from { opacity: 0; transform: perspective(900px) translateX(-80px) rotateY(18deg) scale(0.92); } to { opacity: 1; transform: perspective(900px) translateX(0) rotateY(0) scale(1); } }
+@keyframes tabJump { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-9px) scale(1.4); } 70% { transform: translateY(2px) scale(0.9); } 100% { transform: translateY(0) scale(1); } }
+main { overflow-x: clip; }
+main > div.slide-right { animation: pageFromRight 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards; }
+main > div.slide-left { animation: pageFromLeft 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards; }
+.tab-btn.active i { animation: tabJump 0.55s ease; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -191,9 +256,15 @@ button:active { transform: scale(0.95); }
 
         <div id="profilePage" class="hidden space-y-5">
             <div class="glass-card p-6 rounded-3xl text-center border border-white/10">
-                <div class="w-20 h-20 bg-gradient-to-br from-red-500 to-orange-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-red-500/20 border border-white/20">
-                    <i class="fa-solid fa-user text-3xl text-white"></i>
-                </div>
+                <label for="photoInput" class="relative block w-24 h-24 mx-auto mb-2 cursor-pointer">
+                    <div class="w-24 h-24 bg-gradient-to-br from-red-500 to-orange-600 rounded-full overflow-hidden flex items-center justify-center shadow-lg shadow-red-500/20 border-2 border-orange-400" id="avatarCircle">
+                        <i class="fa-solid fa-user text-3xl text-white" id="avatarIcon"></i>
+                        <img id="avatarImg" alt="Profile photo" class="hidden w-full h-full object-cover">
+                    </div>
+                    <span class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-orange-500 border-2 border-black flex items-center justify-center"><i class="fa-solid fa-camera text-xs text-white"></i></span>
+                </label>
+                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="uploadPhoto(this)">
+                <p class="text-[10px] text-gray-500 mb-3">Photo badalne ke liye circle par tap karein</p>
                 <h2 class="text-xl font-black text-white" id="profileName">User</h2>
                 <p class="text-gray-400 text-xs mb-2" id="profileEmail">user@mail.com</p>
                 <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
@@ -368,6 +439,7 @@ function loadUserData(){
             document.getElementById('totalPlayed').innerText = u.total_played || 0;
             document.getElementById('totalWon').innerText = u.total_won || 0;
             document.getElementById('totalEarned').innerText = u.total_earned || 0;
+            showAvatar(u.photo);
         }
     });
     db.ref('settings').once('value').then(snap=>{
@@ -381,24 +453,106 @@ function loadUserData(){
     });
 }
 
+// Sirf apni app ki bani hui JPEG photo dikhayen
+function isSafePhoto(src){
+    return typeof src === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src);
+}
+
+function showAvatar(src){
+    const img = document.getElementById('avatarImg');
+    const ok = isSafePhoto(src);
+    if(ok) img.src = src; else img.removeAttribute('src');
+    img.classList.toggle('hidden', !ok);
+    document.getElementById('avatarIcon').classList.toggle('hidden', ok);
+}
+
+// Gallery se photo lo, square crop karke chhoti karo aur save karo
+function uploadPhoto(input){
+    const file = input.files[0];
+    input.value = '';
+    if(!file) return;
+    if(!file.type.startsWith('image/')) return alert('Sirf photo select karein');
+
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = ()=>{
+        const side = Math.min(image.width, image.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 200;
+        canvas.getContext('2d').drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, 200, 200);
+        URL.revokeObjectURL(url);
+        db.ref('users/'+currentUser.uid).update({photo: canvas.toDataURL('image/jpeg', 0.75)})
+            .then(()=>alert('Profile photo update ho gayi!'))
+            .catch(e=>alert('Photo Error: '+e.message));
+    };
+    image.onerror = ()=>{ URL.revokeObjectURL(url); alert('Yeh photo open nahi ho saki'); };
+    image.src = url;
+}
+
 function showPage(event, page){
-    ['home','myTournaments','notifications','leaderboard','wallet','profile'].forEach(p=>{
-        document.getElementById(p+'Page').classList.add('hidden');
+    const pages = ['home','myTournaments','notifications','leaderboard','wallet','profile'];
+    const oldPage = pages.find(p=> !document.getElementById(p+'Page').classList.contains('hidden'));
+    // Aage wale tab par right se, peeche wale tab par left se
+    const slide = pages.indexOf(page) >= pages.indexOf(oldPage) ? 'slide-right' : 'slide-left';
+    pages.forEach(p=>{
+        const el = document.getElementById(p+'Page');
+        el.classList.add('hidden');
+        el.classList.remove('slide-right', 'slide-left');
     });
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('active', 'text-white');
         btn.classList.add('text-gray-400');
     });
-    document.getElementById(page+'Page').classList.remove('hidden');
+    const newPage = document.getElementById(page+'Page');
+    void newPage.offsetWidth; // animation dobara chalane ke liye
+    newPage.classList.add(slide);
+    newPage.classList.remove('hidden');
     const targetBtn = event.target.closest('.tab-btn');
-    targetBtn.classList.add('active', 'text-white');
-    targetBtn.classList.remove('text-gray-400');
+    if(targetBtn){
+        targetBtn.classList.add('active', 'text-white');
+        targetBtn.classList.remove('text-gray-400');
+    }
     if(page=='leaderboard') loadLeaderboard();
     if(page=='myTournaments') loadMyTournaments();
     if(page=='notifications') markNotificationsRead();
 }
 
+let seenNotifs = new Set();
+let audioCtx = null;
+// Browser awaz sirf user ke pehle tap ke baad chalne deta hai
+document.addEventListener('click', ()=>{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+});
+
+function ringBell(){
+    const bell = document.querySelector('header .fa-bell');
+    bell.classList.remove('ringing');
+    void bell.offsetWidth; // animation dobara shuru karne ke liye
+    bell.classList.add('ringing');
+    bell.addEventListener('animationend', ()=> bell.classList.remove('ringing'), {once: true});
+
+    if(audioCtx && audioCtx.state === 'running'){
+        [0, 0.25, 0.5].forEach(delay=>{
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const start = audioCtx.currentTime + delay;
+            osc.frequency.value = 1200;
+            gain.gain.setValueAtTime(0.2, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.23);
+        });
+    }
+}
+
 function loadNotifications(){
+    seenNotifs = new Set();
+    db.ref('notifications/'+currentUser.uid).off();
     db.ref('notifications/'+currentUser.uid).orderByChild('created_at').limitToLast(50).on('value', (snap)=>{
         const data = snap.val();
         let html = ''; let unreadCount = 0;
@@ -424,6 +578,13 @@ function loadNotifications(){
             });
         } else html = '<p class="text-center text-gray-500 glass-card p-6 rounded-2xl text-xs">No notifications yet</p>';
         document.getElementById('notificationsList').innerHTML = html;
+        // Ghanti sirf nayi unread notification par bajegi
+        let hasNew = false;
+        Object.keys(data || {}).forEach(k=>{
+            if(!data[k].read && !seenNotifs.has(k)) hasNew = true;
+            seenNotifs.add(k);
+        });
+        if(hasNew) ringBell();
         const badge = document.getElementById('notifBadge');
         if(unreadCount > 0){ badge.innerText = unreadCount; badge.classList.remove('hidden'); }
         else { badge.classList.add('hidden'); }
@@ -729,27 +890,53 @@ function loadTransactions(){
     listen('withdraws', 'withdraw', list => withdraws = list);
 }
 
+// Top 10: jin players ne sab se zyada tournaments join kiye
 function loadLeaderboard(){
-    db.ref('users').orderByChild('total_won').on('value', snap=>{
-        let users = [];
-        snap.forEach(child=>{
-            users.push({id: child.key, ...child.val()});
+    const box = document.getElementById('leaderboardList');
+    Promise.all([db.ref('users').once('value'), db.ref('tournaments').once('value')])
+    .then(([userSnap, tourSnap])=>{
+        const joinedCount = {};
+        tourSnap.forEach(child=>{
+            Object.keys(child.val().participants || {}).forEach(uid=>{
+                joinedCount[uid] = (joinedCount[uid] || 0) + 1;
+            });
         });
-        users.sort((a,b)=>(b.total_won||0) - (a.total_won||0));
+
+        const users = [];
+        userSnap.forEach(child=>{
+            const u = child.val();
+            if(u.is_banned === true) return;
+            // total_played bhi dekho taake delete hue tournaments ki ginti na jaye
+            const joined = Math.max(joinedCount[child.key] || 0, Number(u.total_played) || 0);
+            if(joined > 0) users.push({...u, joined: joined});
+        });
+        users.sort((a,b)=>b.joined - a.joined);
+
         let html = '';
-        users.forEach((u, index)=>{
-            html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-black text-xs">#${index+1}</span>
-                    <div>
-                        <p class="font-bold text-sm text-white">${u.username || u.game_username || 'Player'}</p>
-                        <p class="text-[10px] text-gray-400">Won: ${u.total_won||0} Tournaments</p>
-                    </div>
+        users.slice(0, 10).forEach((u, index)=>{
+            const rank = index + 1;
+            const medal = ['👑', '🥈', '🥉'][index];
+            const name = escapeHtml(u.username || u.game_username || 'Player');
+            const photo = isSafePhoto(u.photo)
+                ? `<img src="${u.photo}" alt="" class="w-full h-full object-cover">`
+                : `<i class="fa-solid fa-user text-sm text-gray-400"></i>`;
+            html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${medal ? 'lb-top lb-' + rank : ''}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="lb-rank w-8 h-8 shrink-0 flex items-center justify-center font-black ${medal ? 'text-2xl' : 'text-xs rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400'}">${medal || '#' + rank}</span>
+                    <div class="lb-photo w-11 h-11 shrink-0 rounded-full overflow-hidden bg-black/60 border-2 border-white/10 flex items-center justify-center">${photo}</div>
+                    <p class="font-bold text-sm text-white truncate">${name}</p>
                 </div>
-                <p class="font-black text-amber-400 text-sm">PKR ${parseFloat(u.wallet_balance||0).toFixed(0)}</p>
+                <div class="text-right shrink-0">
+                    <p class="font-black text-amber-400 text-base">${u.joined}</p>
+                    <p class="text-[10px] text-gray-400">Joined</p>
+                </div>
             </div>`;
         });
-        document.getElementById('leaderboardList').innerHTML = html || '<p class="text-center text-gray-500 text-xs">No leaderboard data</p>';
+        box.innerHTML = html || '<p class="text-center text-gray-500 text-xs">No leaderboard data</p>';
+    })
+    .catch(e=>{
+        console.error('Leaderboard error:', e);
+        box.innerHTML = '<p class="text-center text-red-400 text-xs">Leaderboard load nahi ho saka</p>';
     });
 }
 </script>
