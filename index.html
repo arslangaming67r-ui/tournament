@@ -49,6 +49,39 @@ body {
 ::-webkit-scrollbar-track { background: #030305; }
 ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+/* ===== Animations ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(249,115,22,0.3)); } 50% { filter: drop-shadow(0 0 12px rgba(249,115,22,0.9)); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Page aur login screen */
+#mainApp { animation: fadeIn 0.5s ease backwards; }
+#authScreen > div, main > div { animation: fadeUp 0.45s ease backwards; }
+
+/* Cards aik ke baad aik */
+#tournamentList > *, #myTournamentList > *, #notificationsList > *, #leaderboardList > *, #transactionHistory > * { animation: fadeUp 0.45s ease backwards; }
+#tournamentList > :nth-child(2), #myTournamentList > :nth-child(2), #notificationsList > :nth-child(2), #leaderboardList > :nth-child(2), #transactionHistory > :nth-child(2) { animation-delay: 0.08s; }
+#tournamentList > :nth-child(3), #myTournamentList > :nth-child(3), #notificationsList > :nth-child(3), #leaderboardList > :nth-child(3), #transactionHistory > :nth-child(3) { animation-delay: 0.16s; }
+#tournamentList > :nth-child(n+4), #myTournamentList > :nth-child(n+4), #notificationsList > :nth-child(n+4), #leaderboardList > :nth-child(n+4), #transactionHistory > :nth-child(n+4) { animation-delay: 0.24s; }
+
+/* Popups */
+#depositModal, #withdrawModal, #joinModal, #bannedScreen { animation: fadeIn 0.25s ease backwards; }
+#depositModal > div, #withdrawModal > div, #joinModal > div, #bannedScreen > div { animation: popIn 0.3s ease backwards; }
+
+/* Logo, title aur buttons */
+#authScreen .fa-gamepad { animation: float 2.5s ease-in-out infinite; }
+#authScreen h1, header h1 { animation: glow 2.5s ease-in-out infinite; }
+button { transition: all 0.2s ease; }
+button:active { transform: scale(0.95); }
+.glass-card:hover { transform: translateY(-3px); }
+.tab-btn.active i { display: inline-block; animation: popIn 0.35s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body class="pb-24">
@@ -61,6 +94,7 @@ body {
         </div>
         <h1 class="text-2xl font-black text-red-500 mb-2">Account Banned</h1>
         <p class="text-sm text-gray-400 mb-6" id="banReasonText"></p>
+        <p class="text-xs text-gray-400 mb-4">Support: <a href="https://wa.me/923116611590" target="_blank" rel="noopener" class="text-emerald-400 font-semibold underline">WhatsApp</a> | <a href="mailto:arslangaming116a@gmail.com" class="text-blue-400 font-semibold underline">Email</a></p>
         <button onclick="logout()" class="bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 px-6 py-3 rounded-xl font-bold w-full transition shadow-lg shadow-red-600/30">Logout</button>
     </div>
 </div>
@@ -170,6 +204,20 @@ body {
                 <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-emerald-400" id="totalPlayed">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Played</p></div>
                 <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-amber-400" id="totalWon">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Won</p></div>
                 <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-blue-400" id="totalEarned">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Earned</p></div>
+            </div>
+            <div class="glass-card p-5 rounded-3xl border border-white/10">
+                <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
+                <p class="text-xs text-gray-400 mb-4">Deposit, withdrawal ya tournament ka koi masla ho to humse rabta karein.</p>
+                <div class="space-y-3">
+                    <a href="https://wa.me/923116611590" target="_blank" rel="noopener" class="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 p-3.5 rounded-xl transition">
+                        <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
+                        <div><p class="text-sm font-bold text-white">WhatsApp Support</p><p class="text-xs text-emerald-400">03116611590</p></div>
+                    </a>
+                    <a href="mailto:arslangaming116a@gmail.com" class="flex items-center gap-3 bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 p-3.5 rounded-xl transition">
+                        <i class="fa-solid fa-envelope text-xl text-blue-400"></i>
+                        <div class="min-w-0"><p class="text-sm font-bold text-white">Email Support</p><p class="text-xs text-blue-400 break-all">arslangaming116a@gmail.com</p></div>
+                    </a>
+                </div>
             </div>
             <button onclick="logout()" class="w-full bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-red-400 p-3.5 rounded-xl font-bold transition text-sm flex items-center justify-center gap-2">
                 <i class="fa-solid fa-right-from-bracket"></i> Logout
@@ -621,19 +669,64 @@ function submitWithdraw(){
     });
 }
 
+function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function getStatusInfo(status){
+    const s = String(status || 'pending').trim().toLowerCase();
+    if(['approved','approve','completed','success'].includes(s)) return { label: 'Approved', badge: 'text-emerald-400 bg-emerald-500/10' };
+    if(['rejected','reject','declined','cancelled'].includes(s)) return { label: 'Rejected', badge: 'text-red-400 bg-red-500/10' };
+    return { label: 'Pending', badge: 'text-amber-400 bg-amber-500/10' };
+}
+
+// Deposits aur withdrawals dono, live status ke sath
 function loadTransactions(){
-    db.ref('deposits').orderByChild('user_id').equalTo(currentUser.uid).on('value', snap=>{
+    let deposits = [];
+    let withdraws = [];
+    const box = document.getElementById('transactionHistory');
+    box.innerHTML = '<p class="text-center text-gray-500 text-xs py-3">Loading...</p>';
+
+    function render(){
+        const all = deposits.concat(withdraws).sort((a,b)=>(b.created_at||0) - (a.created_at||0));
         let html = '';
-        snap.forEach(child=>{
-            const d = child.val();
-            const badge = d.status=='completed'?'text-emerald-400 bg-emerald-500/10':d.status=='rejected'?'text-red-400 bg-red-500/10':'text-amber-400 bg-amber-500/10';
-            html += `<div class="glass-card p-3 rounded-2xl mb-2 flex justify-between items-center text-xs">
-                <div><p class="font-bold text-white">Deposit: PKR ${d.amount}</p><p class="text-[10px] text-gray-400">${d.payment_method} | TID: ${d.transaction_id}</p></div>
-                <span class="px-2 py-1 rounded-full font-bold uppercase text-[9px] ${badge}">${d.status}</span>
+        all.forEach(d=>{
+            const st = getStatusInfo(d.status);
+            const isDeposit = d.type === 'deposit';
+            const details = isDeposit
+                ? `${escapeHtml(d.payment_method)} | TID: ${escapeHtml(d.transaction_id)}`
+                : `${escapeHtml(d.payment_method)} | ${escapeHtml(d.account_number)} (${escapeHtml(d.account_name)})`;
+            const date = d.created_at ? new Date(d.created_at).toLocaleString('en-PK', {dateStyle: 'short', timeStyle: 'short'}) : '';
+            html += `<div class="glass-card p-3 rounded-2xl mb-2 flex justify-between items-center gap-3 text-xs">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid ${isDeposit ? 'fa-arrow-down text-emerald-400' : 'fa-arrow-up text-red-400'}"></i>
+                    <div class="min-w-0">
+                        <p class="font-bold text-white">${isDeposit ? 'Deposit' : 'Withdraw'}: PKR ${escapeHtml(d.amount)}</p>
+                        <p class="text-[10px] text-gray-400 break-all">${details}</p>
+                        <p class="text-[10px] text-gray-500">${date}</p>
+                    </div>
+                </div>
+                <span class="px-2 py-1 rounded-full font-bold uppercase text-[9px] shrink-0 ${st.badge}">${st.label}</span>
             </div>`;
         });
-        document.getElementById('transactionHistory').innerHTML = html || '<p class="text-center text-gray-500 text-xs py-3">No transactions found</p>';
-    });
+        box.innerHTML = html || '<p class="text-center text-gray-500 text-xs py-3">No transactions found</p>';
+    }
+
+    function listen(path, type, save){
+        db.ref(path).off(); // purane listeners hatao (dobara login par)
+        db.ref(path).orderByChild('user_id').equalTo(currentUser.uid).on('value', snap=>{
+            const list = [];
+            snap.forEach(child=>{ list.push({ ...child.val(), type: type }); });
+            save(list);
+            render();
+        }, err=>{
+            console.error(path + ' history error:', err);
+            box.innerHTML = '<p class="text-center text-red-400 text-xs py-3">History load nahi ho saki. Support se rabta karein.</p>';
+        });
+    }
+
+    listen('deposits', 'deposit', list => deposits = list);
+    listen('withdraws', 'withdraw', list => withdraws = list);
 }
 
 function loadLeaderboard(){
