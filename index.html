@@ -70,7 +70,7 @@ body {
 @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
 @keyframes grow { from { width: 0; } }
 
-/* Page, header aur bottom menu */
+/* Page, header and bottom menu */
 #mainApp { animation: fadeIn 0.5s ease backwards; }
 header { animation: slideDown 0.6s ease backwards; }
 #mainApp > div.fixed { animation: slideUp 0.6s ease backwards; }
@@ -79,7 +79,7 @@ main > div { animation: fadeUp 0.5s ease backwards; }
 main h2 { animation: slideLeft 0.5s ease backwards; }
 #loginDiv, #signupDiv { animation: slideLeft 0.4s ease backwards; }
 
-/* Cards aik ke baad aik */
+/* Cards appear one after another */
 #tournamentList > *, #myTournamentList > * { animation: fadeUp 0.6s ease backwards; }
 #notificationsList > *, #leaderboardList > *, #transactionHistory > * { animation: slideLeft 0.5s ease backwards; }
 #tournamentList > :nth-child(2), #myTournamentList > :nth-child(2), #notificationsList > :nth-child(2), #leaderboardList > :nth-child(2), #transactionHistory > :nth-child(2) { animation-delay: 0.1s; }
@@ -95,7 +95,7 @@ main h2 { animation: slideLeft 0.5s ease backwards; }
 #depositModal, #withdrawModal, #joinModal, #bannedScreen { animation: fadeIn 0.25s ease backwards; }
 #depositModal > div, #withdrawModal > div, #joinModal > div, #bannedScreen > div { animation: popIn 0.4s ease backwards; }
 
-/* Logo, titles aur icons */
+/* Logo, titles and icons */
 #authScreen .fa-gamepad { display: inline-block; animation: float 2.5s ease-in-out infinite; }
 #authScreen h1, header h1 { background-size: 200% auto; animation: gradientMove 2s linear infinite alternate, glow 2.5s ease-in-out infinite; }
 header .fa-bell { display: inline-block; transform-origin: top center; }
@@ -116,7 +116,7 @@ button.bg-gradient-to-r { position: relative; overflow: hidden; }
 button.bg-gradient-to-r::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent); transform: skewX(-20deg); pointer-events: none; animation: shine 2.8s ease infinite; }
 #tournamentList button[onclick^="joinTournament"] { animation: pulseGlow 1.6s ease-in-out infinite; }
 
-/* Cards aur inputs */
+/* Cards and inputs */
 .glass-card:hover { transform: translateY(-5px) scale(1.01); }
 input, select { transition: all 0.25s ease; }
 input:focus, select:focus { transform: scale(1.02); box-shadow: 0 0 16px rgba(249,115,22,0.4); }
@@ -138,7 +138,7 @@ input:focus, select:focus { transform: scale(1.02); box-shadow: 0 0 16px rgba(24
 .lb-3 .lb-photo { border-color: #ea580c !important; }
 .lb-top .lb-rank { animation: crown 1.4s ease-in-out infinite; }
 
-/* Tab badalne ki slide animation */
+/* Slide animation when changing tabs */
 @keyframes pageFromRight { from { opacity: 0.2; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
 @keyframes pageFromLeft { from { opacity: 0.2; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
 @keyframes tabJump { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-9px) scale(1.4); } 70% { transform: translateY(2px) scale(0.9); } 100% { transform: translateY(0) scale(1); } }
@@ -147,7 +147,7 @@ main > div.slide-right { animation: pageFromRight 0.45s cubic-bezier(0.22, 0.9, 
 main > div.slide-left { animation: pageFromLeft 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
 .tab-btn.active i { animation: tabJump 0.55s ease; }
 
-/* Login / Signup button: loading, tick aur cross */
+/* Login / Signup button: loading, tick and cross */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 @keyframes drawLine { to { stroke-dashoffset: 0; } }
@@ -164,7 +164,7 @@ button.auth-fail { background: #dc2626 !important; box-shadow: 0 0 30px rgba(239
 #popup > div { animation: popIn 0.4s ease backwards; }
 #popup.popup-error > div { animation: popIn 0.4s ease backwards, shake 0.5s ease 0.4s; }
 
-/* Login card: sahi par hara, galat par laal aur hilna */
+/* Login card: green on success, red and shaking on failure */
 #authScreen > div { transition: border-color 0.3s ease, box-shadow 0.3s ease; }
 #authScreen > div.card-ok { border-color: #22c55e; box-shadow: 0 0 45px rgba(34,197,94,0.55); }
 #authScreen > div.card-fail { border-color: #ef4444; box-shadow: 0 0 45px rgba(239,68,68,0.55); }
@@ -174,7 +174,7 @@ button.auth-fail { background: #dc2626 !important; box-shadow: 0 0 30px rgba(239
 #signupDiv input:nth-child(3) { animation-delay: 0.14s; }
 #signupDiv input:nth-child(4) { animation-delay: 0.21s; }
 
-/* Button tap ki lehar, confetti aur udte hue chingare */
+/* Button tap ripple, confetti and flying embers */
 @keyframes ripple { from { transform: scale(0); opacity: 0.5; } to { transform: scale(7); opacity: 0; } }
 @keyframes confetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(540deg); opacity: 0; } }
 @keyframes ember { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translateY(-105vh) translateX(40px); opacity: 0; } }
@@ -190,8 +190,38 @@ button.auth-fail { background: #dc2626 !important; box-shadow: 0 0 30px rgba(239
 #embers span:nth-child(6) { left: 79%; animation-delay: 7.5s; animation-duration: 10s; }
 #embers span:nth-child(7) { left: 92%; animation-delay: 2.2s; animation-duration: 12s; }
 
-/* Neeche wali line chalti hui */
-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, transparent); background-size: 200% 100%; animation: gradientMove 1.8s linear infinite alternate; }
+/* ===== Extra animations ===== */
+@keyframes flipIn { from { opacity: 0; transform: perspective(600px) rotateY(90deg); } to { opacity: 1; transform: perspective(600px) rotateY(0); } }
+@keyframes borderGlow { 0%, 100% { border-color: rgba(251,191,36,0.7); box-shadow: 0 0 22px rgba(251,191,36,0.35); } 33% { border-color: rgba(239,68,68,0.7); box-shadow: 0 0 22px rgba(239,68,68,0.35); } 66% { border-color: rgba(168,85,247,0.7); box-shadow: 0 0 22px rgba(168,85,247,0.35); } }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 75%, 85% { transform: rotate(18deg); } 80%, 90% { transform: rotate(-18deg); } }
+@keyframes ringOut { from { box-shadow: 0 0 0 0 rgba(249,115,22,0.8); } to { box-shadow: 0 0 0 12px rgba(249,115,22,0); } }
+@keyframes arrowDown { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+@keyframes arrowUp { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-4px); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes keyTurn { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-45deg); } }
+@keyframes unreadGlow { 0%, 100% { box-shadow: 0 0 0 rgba(245,158,11,0); } 50% { box-shadow: 0 0 18px rgba(245,158,11,0.5); } }
+.tab-btn p { animation: fadeUp 0.5s ease backwards; }
+.tab-btn:nth-child(2) p { animation-delay: 0.08s; }
+.tab-btn:nth-child(3) p { animation-delay: 0.16s; }
+.tab-btn:nth-child(4) p { animation-delay: 0.24s; }
+.tab-btn:nth-child(5) p { animation-delay: 0.32s; }
+.tab-btn:nth-child(6) p { animation-delay: 0.4s; }
+#profilePage > div.grid > div { animation: flipIn 0.7s ease backwards; }
+#profilePage > div.grid > div:nth-child(2) { animation-delay: 0.15s; }
+#profilePage > div.grid > div:nth-child(3) { animation-delay: 0.3s; }
+#walletPage > div:first-child { animation: borderGlow 4s linear infinite; }
+.fa-headset { display: inline-block; animation: wiggle 2.5s ease infinite; }
+.fa-envelope { display: inline-block; animation: bounceSmall 1.4s ease-in-out infinite; }
+label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
+#transactionHistory .fa-arrow-down { display: inline-block; animation: arrowDown 1.2s ease-in-out infinite; }
+#transactionHistory .fa-arrow-up { display: inline-block; animation: arrowUp 1.2s ease-in-out infinite; }
+.status-pending { animation: blink 1.4s ease-in-out infinite; }
+#myTournamentList .fa-key { display: inline-block; animation: keyTurn 1.5s ease-in-out infinite; }
+#notificationsList > .border-l-4 { animation: slideLeft 0.5s ease backwards, unreadGlow 1.8s ease-in-out 0.5s infinite; }
+#depositModal input, #depositModal select, #withdrawModal input, #withdrawModal select, #joinModal input { animation: slideLeft 0.45s ease 0.1s backwards; }
+#depositModal input:nth-child(2), #withdrawModal select { animation-delay: 0.18s; }
+#depositModal select, #withdrawModal input:nth-child(3) { animation-delay: 0.26s; }
+#withdrawModal input:nth-child(4) { animation-delay: 0.34s; }
 </style>
 </head>
 <body class="pb-24">
@@ -311,7 +341,7 @@ header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px
                     <span class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-orange-500 border-2 border-black flex items-center justify-center"><i class="fa-solid fa-camera text-xs text-white"></i></span>
                 </label>
                 <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="uploadPhoto(this)">
-                <p class="text-[10px] text-gray-500 mb-3">Photo badalne ke liye circle par tap karein</p>
+                <p class="text-[10px] text-gray-500 mb-3">Tap the circle to change your photo</p>
                 <h2 class="text-xl font-black text-white" id="profileName">User</h2>
                 <p class="text-gray-400 text-xs mb-2" id="profileEmail">user@mail.com</p>
                 <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
@@ -325,7 +355,7 @@ header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px
             </div>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
-                <p class="text-xs text-gray-400 mb-4">Deposit, withdrawal ya tournament ka koi masla ho to humse rabta karein.</p>
+                <p class="text-xs text-gray-400 mb-4">Contact us for any deposit, withdrawal or tournament issue.</p>
                 <div class="space-y-3">
                     <a href="https://wa.me/923116611590" target="_blank" rel="noopener" class="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 p-3.5 rounded-xl transition">
                         <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
@@ -425,12 +455,12 @@ const db = firebase.database();
 let currentUser = null;
 let selectedTid = null;
 
-// Tick animation khatam hone tak dashboard rokne ke liye
+// Holds the dashboard until the tick animation ends
 let authGate = Promise.resolve();
 
 auth.onAuthStateChanged((user) => {
     if(user){
-        // User data tick animation ke sath sath load hota hai (fast login)
+        // User data loads while the tick animation plays (fast login)
         const userData = db.ref('users/'+user.uid).once('value').then(snap=>snap.val()).catch(()=>null);
         Promise.all([userData, authGate]).then(([u])=>{
             if(!auth.currentUser) return;
@@ -465,12 +495,12 @@ function showBanned(u){
     document.getElementById('banReasonText').innerText = 'Reason: '+(u.ban_reason||'No reason provided');
 }
 
-// Animated popup (browser ke simple popup ki jagah)
+// Animated popup (replaces the plain browser popup)
 function showPopup(text, type = 'info', title){
     const styles = {
-        success: { title: 'Kamyabi!', color: 'bg-emerald-600', path: 'M10 21 L17 28 L30 13' },
-        error:   { title: 'Masla!',   color: 'bg-red-600',     path: 'M12 12 L28 28 M28 12 L12 28' },
-        info:    { title: 'Tawajah',  color: 'bg-amber-500',   path: 'M20 9 L20 23 M20 30 L20 31' }
+        success: { title: 'Success!', color: 'bg-emerald-600', path: 'M10 21 L17 28 L30 13' },
+        error:   { title: 'Error!',   color: 'bg-red-600',     path: 'M12 12 L28 28 M28 12 L12 28' },
+        info:    { title: 'Notice',  color: 'bg-amber-500',   path: 'M20 9 L20 23 M20 30 L20 31' }
     };
     const st = styles[type];
     const icon = document.getElementById('popupIcon');
@@ -492,7 +522,7 @@ function markSvg(path){
     return `<svg width="40" height="40" viewBox="0 0 40 40"><path class="mark" stroke-width="5" d="${path}"/></svg>`;
 }
 
-// Button tap par lehar
+// Ripple on button tap
 document.addEventListener('pointerdown', e=>{
     if(!e.target.closest('button')) return;
     const dot = document.createElement('span');
@@ -518,7 +548,7 @@ function confettiBurst(){
     }
 }
 
-// Number ginti ki tarah upar jata hai
+// Numbers count up
 const counters = {};
 function countTo(id, target, format = v => Math.round(v)){
     const el = document.getElementById(id);
@@ -551,7 +581,7 @@ function resetAuthButton(btn, label){
     btn.innerHTML = label;
 }
 
-// Login/Signup form ko wapas normal karo
+// Reset the Login/Signup form
 function resetAuthForm(){
     resetAuthButton(document.getElementById('loginBtn'), 'Login');
     resetAuthButton(document.getElementById('signupBtn'), 'Create Account');
@@ -559,7 +589,7 @@ function resetAuthForm(){
     document.querySelectorAll('#authScreen input').forEach(i=>{ i.value = i.type === 'email' ? i.value : ''; });
 }
 
-// Khali ya ghalat field: button par cross, field laal (page refresh nahi)
+// Empty or invalid field: cross on button, red field (no page refresh)
 function invalidInput(btn, label, ids, message){
     setAuthButton(btn, 'fail');
     ids.forEach(id=>{
@@ -573,7 +603,7 @@ function invalidInput(btn, label, ids, message){
     setTimeout(()=> resetAuthButton(btn, label), 900);
 }
 
-// Sahi ho to tick aur dashboard, ghalat ho to cross aur page refresh
+// Success: tick and dashboard. Failure: cross and page refresh
 function runAuth(btn, action){
     if(btn.classList.contains('auth-state')) return;
     if(document.activeElement) document.activeElement.blur();
@@ -581,7 +611,7 @@ function runAuth(btn, action){
     let openGate;
     authGate = new Promise(r=> openGate = r);
     setAuthButton(btn, 'loading');
-    // 15 second tak jawab na aye to internet ka masla
+    // No reply within 15 seconds means a network problem
     const timeout = wait(15000).then(()=> Promise.reject({code: 'auth/network-request-failed'}));
     Promise.race([action(), timeout]).then(async ()=>{
         setAuthButton(btn, 'ok');
@@ -603,16 +633,16 @@ function runAuth(btn, action){
 
 function authErrorText(e){
     const messages = {
-        'auth/email-already-in-use': 'Is email se account pehle se bana hua hai',
-        'auth/invalid-email': 'Email ghalat hai',
-        'auth/weak-password': 'Password kamzor hai',
-        'auth/too-many-requests': 'Bohat zyada koshishein ho gayi hain, thori dair baad try karein',
-        'auth/network-request-failed': 'Internet check karein',
-        'auth/wrong-password': 'Email ya password ghalat hai',
-        'auth/user-not-found': 'Email ya password ghalat hai',
-        'auth/invalid-credential': 'Email ya password ghalat hai',
-        'auth/invalid-login-credentials': 'Email ya password ghalat hai',
-        'auth/internal-error': 'Email ya password ghalat hai'
+        'auth/email-already-in-use': 'An account with this email already exists',
+        'auth/invalid-email': 'Invalid email address',
+        'auth/weak-password': 'Password is too weak',
+        'auth/too-many-requests': 'Too many attempts, please try again later',
+        'auth/network-request-failed': 'Check your internet connection',
+        'auth/wrong-password': 'Wrong email or password',
+        'auth/user-not-found': 'Wrong email or password',
+        'auth/invalid-credential': 'Wrong email or password',
+        'auth/invalid-login-credentials': 'Wrong email or password',
+        'auth/internal-error': 'Wrong email or password'
     };
     return messages[e.code] || e.message;
 }
@@ -629,7 +659,7 @@ function login(){
     const empty = [];
     if(!email) empty.push('loginEmail');
     if(!pass) empty.push('loginPass');
-    if(empty.length) return invalidInput(btn, 'Login', empty, 'Tamam fields fill karein');
+    if(empty.length) return invalidInput(btn, 'Login', empty, 'Please fill in all fields');
     runAuth(btn, ()=> auth.signInWithEmailAndPassword(email, pass));
 }
 function signup(){
@@ -640,8 +670,8 @@ function signup(){
     const name = document.getElementById('signupName').value.trim();
     const gameName = document.getElementById('signupGameName').value.trim();
     const empty = ['signupName','signupGameName','signupEmail','signupPass'].filter(id=> !document.getElementById(id).value.trim());
-    if(empty.length) return invalidInput(btn, 'Create Account', empty, 'Tamam fields fill karein');
-    if(pass.length < 6) return invalidInput(btn, 'Create Account', ['signupPass'], 'Password kam az kam 6 characters ka ho');
+    if(empty.length) return invalidInput(btn, 'Create Account', empty, 'Please fill in all fields');
+    if(pass.length < 6) return invalidInput(btn, 'Create Account', ['signupPass'], 'Password must be at least 6 characters');
     runAuth(btn, ()=>
         auth.createUserWithEmailAndPassword(email, pass).then((cred)=>{
             return db.ref('users/'+cred.user.uid).set({
@@ -651,7 +681,7 @@ function signup(){
         })
     );
 }
-// Keyboard ka Enter dabane se bhi login/signup
+// Enter key also submits login/signup
 ['loginDiv','signupDiv'].forEach(id=>{
     document.getElementById(id).addEventListener('keydown', e=>{
         if(e.key === 'Enter' && e.target.tagName === 'INPUT') id === 'loginDiv' ? login() : signup();
@@ -688,7 +718,7 @@ function loadUserData(){
     });
 }
 
-// Sirf apni app ki bani hui JPEG photo dikhayen
+// Only show JPEG photos created by this app
 function isSafePhoto(src){
     return typeof src === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src);
 }
@@ -701,12 +731,12 @@ function showAvatar(src){
     document.getElementById('avatarIcon').classList.toggle('hidden', ok);
 }
 
-// Gallery se photo lo, square crop karke chhoti karo aur save karo
+// Pick a photo from the gallery, crop it square, shrink and save
 function uploadPhoto(input){
     const file = input.files[0];
     input.value = '';
     if(!file) return;
-    if(!file.type.startsWith('image/')) return showPopup('Sirf photo select karein');
+    if(!file.type.startsWith('image/')) return showPopup('Please select a photo');
 
     const url = URL.createObjectURL(file);
     const image = new Image();
@@ -717,17 +747,17 @@ function uploadPhoto(input){
         canvas.getContext('2d').drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, 200, 200);
         URL.revokeObjectURL(url);
         db.ref('users/'+currentUser.uid).update({photo: canvas.toDataURL('image/jpeg', 0.75)})
-            .then(()=>showPopup('Profile photo update ho gayi!', 'success'))
-            .catch(e=>showPopup('Photo Error: '+e.message, 'error'));
+            .then(()=>showPopup('Profile photo updated!', 'success'))
+            .catch(e=>showPopup('Photo error: '+e.message, 'error'));
     };
-    image.onerror = ()=>{ URL.revokeObjectURL(url); showPopup('Yeh photo open nahi ho saki', 'error'); };
+    image.onerror = ()=>{ URL.revokeObjectURL(url); showPopup('This photo could not be opened', 'error'); };
     image.src = url;
 }
 
 function showPage(event, page){
     const pages = ['home','myTournaments','notifications','leaderboard','wallet','profile'];
     const oldPage = pages.find(p=> !document.getElementById(p+'Page').classList.contains('hidden'));
-    // Aage wale tab par right se, peeche wale tab par left se
+    // Next tab slides from the right, previous tab from the left
     const slide = pages.indexOf(page) >= pages.indexOf(oldPage) ? 'slide-right' : 'slide-left';
     pages.forEach(p=>{
         const el = document.getElementById(p+'Page');
@@ -739,7 +769,7 @@ function showPage(event, page){
         btn.classList.add('text-gray-400');
     });
     const newPage = document.getElementById(page+'Page');
-    void newPage.offsetWidth; // animation dobara chalane ke liye
+    void newPage.offsetWidth; // restart the animation
     newPage.classList.add(slide);
     newPage.classList.remove('hidden');
     const targetBtn = event.target.closest('.tab-btn');
@@ -752,7 +782,7 @@ function showPage(event, page){
     if(page=='notifications') markNotificationsRead();
 }
 
-// Ungli se left/right swipe karke tab badlein
+// Swipe left/right to change tabs
 let touchStart = null;
 document.querySelector('main').addEventListener('touchstart', e=>{
     touchStart = e.target.closest('input, select') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -771,7 +801,7 @@ document.querySelector('main').addEventListener('touchend', e=>{
 
 let seenNotifs = new Set();
 let audioCtx = null;
-// Browser awaz sirf user ke pehle tap ke baad chalne deta hai
+// Browsers allow sound only after the first tap
 document.addEventListener('click', ()=>{
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return;
@@ -782,7 +812,7 @@ document.addEventListener('click', ()=>{
 function ringBell(){
     const bell = document.querySelector('header .fa-bell');
     bell.classList.remove('ringing');
-    void bell.offsetWidth; // animation dobara shuru karne ke liye
+    void bell.offsetWidth; // restart the animation
     bell.classList.add('ringing');
     bell.addEventListener('animationend', ()=> bell.classList.remove('ringing'), {once: true});
 
@@ -830,7 +860,7 @@ function loadNotifications(){
             });
         } else html = '<p class="text-center text-gray-500 glass-card p-6 rounded-2xl text-xs">No notifications yet</p>';
         document.getElementById('notificationsList').innerHTML = html;
-        // Ghanti sirf nayi unread notification par bajegi
+        // Bell rings only for a new unread notification
         let hasNew = false;
         Object.keys(data || {}).forEach(k=>{
             if(!data[k].read && !seenNotifs.has(k)) hasNew = true;
@@ -863,7 +893,7 @@ let myData = {};
 let roomTimer = null;
 const lastHtml = {};
 
-// Tournaments ka sirf aik live listener
+// Single live listener for tournaments
 function watchTournaments(){
     db.ref('tournaments').off();
     db.ref('tournaments').on('value', snap=>{
@@ -871,8 +901,8 @@ function watchTournaments(){
         renderTournaments();
         updateJoinedCount();
         renderLeaderboard();
-    }, err=> showPopup('Tournaments load nahi ho sake: '+err.message, 'error'));
-    // Waqt aane par Room ID khud dikhane ke liye
+    }, err=> showPopup('Could not load tournaments: '+err.message, 'error'));
+    // Shows the Room ID automatically when it is time
     clearInterval(roomTimer);
     roomTimer = setInterval(renderTournaments, 10000);
 }
@@ -890,7 +920,7 @@ function stopListeners(){
     allUsers = null;
 }
 
-// Sirf tab badlo jab data badle, warna animation bar bar chalti hai
+// Update only when data changes, otherwise animations keep replaying
 function setList(id, html){
     if(lastHtml[id] === html) return;
     lastHtml[id] = html;
@@ -907,7 +937,7 @@ function joinedCountOf(uid){
     return Object.values(allTournaments).filter(t=> t && t.participants && t.participants[uid]).length;
 }
 
-// Delete hue tournaments ki ginti bhi na jaye is liye saved IDs bhi gino
+// Count saved IDs too, so deleted tournaments are not lost
 function totalJoined(uid, u){
     const ids = new Set(Object.keys(u.joined_ids || {}));
     Object.keys(allTournaments).forEach(tid=>{
@@ -925,8 +955,8 @@ function updateJoinedCount(){
     const uid = currentUser.uid;
     countTo('totalPlayed', totalJoined(uid, myData));
 
-    // Joined tournaments ko user ke record mein save karo
-    if(!myData.username) return; // user data abhi load nahi hua
+    // Save joined tournaments in the user record
+    if(!myData.username) return; // user data not loaded yet
     const updates = {};
     Object.keys(allTournaments).forEach(tid=>{
         const t = allTournaments[tid];
@@ -941,7 +971,7 @@ function updateJoinedCount(){
     }
 }
 
-// Tournament record se pata karo ke user jeeta ya nahi aur kitna kamaya
+// Work out from the tournament record whether the user won and how much
 function tournamentResult(uid, t){
     const p = t && t.participants && t.participants[uid];
     if(!p || !(String(t.status).toLowerCase() === 'completed' || t.prizes_distributed)) return null;
@@ -958,7 +988,7 @@ function tournamentResult(uid, t){
 
 const savedResults = {};
 
-// Profile ke Won aur Earned
+// Won and Earned on the profile
 function updateWinStats(){
     if(!currentUser) return;
     const uid = currentUser.uid;
@@ -970,7 +1000,7 @@ function updateWinStats(){
         const old = results[tid];
         results[tid] = r;
         const mark = uid + tid + r.won + r.amount;
-        // Save karo taake tournament delete hone par bhi record rahe
+        // Save so the record stays even if the tournament is deleted
         if(myData.username && (!old || old.won !== r.won || old.amount !== r.amount) && !savedResults[mark]){
             savedResults[mark] = true;
             updates['results/' + tid] = r;
@@ -986,7 +1016,7 @@ function updateWinStats(){
     }
 }
 
-// Time number, seconds ya date string, har shakal mein
+// Accepts time as milliseconds, seconds or date string
 function parseTime(value){
     if(!value) return 0;
     const n = Number(value);
@@ -1002,12 +1032,12 @@ function roomBox(t){
     const minutesLeft = start ? (start - Date.now()) / 60000 : 0;
     const note = text => `<div class="bg-white/5 border border-white/5 p-3 rounded-xl mb-3 text-xs text-gray-400"><i class="fa-solid fa-clock"></i> ${text}</div>`;
 
-    if(status === 'completed') return note('Yeh match khatam ho chuka hai.');
+    if(status === 'completed') return note('This match has ended.');
     if(status !== 'live'){
-        if(minutesLeft > 10) return note('Room ID & Password match se 10 minute pehle milenge.');
-        if(minutesLeft < -120) return note('Match ka waqt guzar chuka hai.');
+        if(minutesLeft > 10) return note('Room ID & Password will be shown 10 minutes before the match.');
+        if(minutesLeft < -120) return note('The match time has passed.');
     }
-    if(!roomId && !roomPass) return note('Admin ne abhi Room ID & Password add nahi kiya.');
+    if(!roomId && !roomPass) return note('The admin has not added the Room ID & Password yet.');
     const field = (label, value) => `<p class="text-white mt-1">${label}: <span class="font-mono bg-black px-2 py-0.5 rounded text-amber-400 select-all">${escapeHtml(value || '-')}</span></p>`;
     return `<div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl mb-3 text-xs"><p class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-key"></i> Room Credentials:</p>${field('Room ID', roomId)}${field('Password', roomPass)}</div>`;
 }
@@ -1128,7 +1158,7 @@ function closeJoinModal(){
 
 function confirmJoin(){
     const gameUsername = document.getElementById('joinGameUsername').value.trim();
-    if(!gameUsername) return showPopup('Apna In-Game Username likhein');
+    if(!gameUsername) return showPopup('Enter your In-Game Username');
 
     db.ref('tournaments/'+selectedTid).once('value').then(tSnap=>{
         const t = tSnap.val();
@@ -1139,14 +1169,14 @@ function confirmJoin(){
             const balance = parseFloat(u.wallet_balance || 0);
 
             if(balance < entryFee) {
-                showPopup('Balance kam hai! Pehle deposit karein.', 'error');
+                showPopup('Insufficient balance! Please deposit first.', 'error');
                 closeJoinModal();
                 return;
             }
 
             if(t.participants && t.participants[currentUser.uid]){
                 closeJoinModal();
-                return showPopup('Aap yeh tournament pehle hi join kar chuke hain');
+                return showPopup('You have already joined this tournament');
             }
 
             const newBalance = balance - entryFee;
@@ -1163,7 +1193,7 @@ function confirmJoin(){
             };
 
             db.ref().update(updates).then(()=>{
-                showPopup('Tournament join ho gaya!', 'success');
+                showPopup('Tournament joined!', 'success');
                 closeJoinModal();
             }).catch(err=>{
                 showPopup(err.message, 'error');
@@ -1180,7 +1210,7 @@ function submitDeposit(){
     const tid = document.getElementById('depositTid').value.trim();
     const method = document.getElementById('depositMethod').value;
 
-    if(isNaN(amount) || amount <= 0 || !tid) return showPopup('Deposit ki tamam fields sahi fill karein');
+    if(isNaN(amount) || amount <= 0 || !tid) return showPopup('Please fill in all deposit fields correctly');
 
     db.ref('deposits').push({
         user_id: currentUser.uid,
@@ -1190,7 +1220,7 @@ function submitDeposit(){
         status: 'pending',
         created_at: Date.now()
     }).then(()=>{
-        showPopup('Deposit request bhej di gayi! Admin jald verify karega.', 'success');
+        showPopup('Deposit request sent! The admin will verify it soon.', 'success');
         closeDepositModal();
         document.getElementById('depositAmount').value = '';
         document.getElementById('depositTid').value = '';
@@ -1206,13 +1236,13 @@ function submitWithdraw(){
     const account = document.getElementById('withdrawAccount').value.trim();
     const name = document.getElementById('withdrawName').value.trim();
 
-    if(isNaN(amount) || amount <= 0 || !account || !name) return showPopup('Withdrawal ki tamam fields sahi fill karein');
+    if(isNaN(amount) || amount <= 0 || !account || !name) return showPopup('Please fill in all withdrawal fields correctly');
 
     db.ref('users/'+currentUser.uid).once('value').then(snap=>{
         const u = snap.val();
         const balance = parseFloat(u.wallet_balance || 0);
 
-        if(balance < amount) return showPopup('Balance kam hai!', 'error');
+        if(balance < amount) return showPopup('Insufficient balance!', 'error');
 
         const newBalance = balance - amount;
 
@@ -1227,7 +1257,7 @@ function submitWithdraw(){
                 created_at: Date.now()
             });
         }).then(()=>{
-            showPopup('Withdrawal request bhej di gayi!', 'success');
+            showPopup('Withdrawal request sent!', 'success');
             closeWithdrawModal();
             document.getElementById('withdrawAmount').value = '';
             document.getElementById('withdrawAccount').value = '';
@@ -1244,10 +1274,10 @@ function getStatusInfo(status){
     const s = String(status || 'pending').trim().toLowerCase();
     if(['approved','approve','completed','success'].includes(s)) return { label: 'Approved', badge: 'text-emerald-400 bg-emerald-500/10' };
     if(['rejected','reject','declined','cancelled'].includes(s)) return { label: 'Rejected', badge: 'text-red-400 bg-red-500/10' };
-    return { label: 'Pending', badge: 'text-amber-400 bg-amber-500/10' };
+    return { label: 'Pending', badge: 'status-pending text-amber-400 bg-amber-500/10' };
 }
 
-// Deposits aur withdrawals dono, live status ke sath
+// Deposits and withdrawals with live status
 function loadTransactions(){
     let deposits = [];
     let withdraws = [];
@@ -1280,7 +1310,7 @@ function loadTransactions(){
     }
 
     function listen(path, type, save){
-        db.ref(path).off(); // purane listeners hatao (dobara login par)
+        db.ref(path).off(); // remove old listeners (on re-login)
         db.ref(path).orderByChild('user_id').equalTo(currentUser.uid).on('value', snap=>{
             const list = [];
             snap.forEach(child=>{ list.push({ ...child.val(), type: type }); });
@@ -1288,7 +1318,7 @@ function loadTransactions(){
             render();
         }, err=>{
             console.error(path + ' history error:', err);
-            box.innerHTML = '<p class="text-center text-red-400 text-xs py-3">History load nahi ho saki. Support se rabta karein.</p>';
+            box.innerHTML = '<p class="text-center text-red-400 text-xs py-3">Could not load history. Please contact support.</p>';
         });
     }
 
@@ -1296,7 +1326,7 @@ function loadTransactions(){
     listen('withdraws', 'withdraw', list => withdraws = list);
 }
 
-// Top 10: jin players ke paas sab se zyada balance hai
+// Top 10 players with the highest balance
 let allUsers = null;
 
 function loadLeaderboard(){
@@ -1306,7 +1336,7 @@ function loadLeaderboard(){
         renderLeaderboard();
     }, err=>{
         console.error('Leaderboard error:', err);
-        setList('leaderboardList', '<p class="text-center text-red-400 text-xs">Leaderboard load nahi ho saka</p>');
+        setList('leaderboardList', '<p class="text-center text-red-400 text-xs">Could not load the leaderboard</p>');
     });
 }
 
@@ -1315,7 +1345,7 @@ function renderLeaderboard(){
         const users = [];
         Object.keys(allUsers).forEach(uid=>{
             const u = allUsers[uid];
-            if(isBanned(u)) return; // ban account leaderboard se gaib
+            if(isBanned(u)) return; // banned accounts are hidden
             const balance = parseFloat(u.wallet_balance) || 0;
             if(balance > 0) users.push({...u, balance: balance});
         });
