@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="preconnect" href="https://arslan-c6969-default-rtdb.firebaseio.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -123,20 +124,11 @@ input:focus, select:focus { transform: scale(1.02); box-shadow: 0 0 16px rgba(24
 .tab-btn.active { animation: pulseGlow 2s ease-in-out infinite; }
 .tab-btn.active i { display: inline-block; animation: popIn 0.4s ease; }
 
-/* Leaderboard top 3 */
+/* Leaderboard glow animations */
 @keyframes goldGlow { 0%, 100% { box-shadow: 0 0 8px rgba(251,191,36,0.4); transform: scale(1); } 50% { box-shadow: 0 0 30px rgba(251,191,36,0.95); transform: scale(1.03); } }
 @keyframes silverFloat { 0%, 100% { box-shadow: 0 0 6px rgba(203,213,225,0.3); transform: translateY(0); } 50% { box-shadow: 0 0 22px rgba(203,213,225,0.85); transform: translateY(-4px); } }
 @keyframes bronzeSway { 0%, 100% { box-shadow: 0 0 6px rgba(234,88,12,0.3); transform: translateX(0); } 50% { box-shadow: 0 0 20px rgba(234,88,12,0.85); transform: translateX(5px); } }
 @keyframes crown { 0%, 100% { transform: rotate(-15deg) scale(1); } 50% { transform: rotate(15deg) scale(1.3); } }
-#leaderboardList > .lb-top { position: relative; overflow: hidden; border-width: 2px; }
-#leaderboardList > .lb-top::after { content: ""; position: absolute; top: 0; left: -80%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.18), transparent); pointer-events: none; animation: shine 2.5s ease infinite; }
-#leaderboardList > .lb-1 { border-color: #fbbf24; background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(20,16,8,0.95)); animation: slideLeft 0.5s ease backwards, goldGlow 1.6s ease-in-out 0.5s infinite; }
-#leaderboardList > .lb-2 { border-color: #cbd5e1; background: linear-gradient(135deg, rgba(203,213,225,0.22), rgba(14,16,20,0.95)); animation: slideLeft 0.5s ease 0.1s backwards, silverFloat 2s ease-in-out 0.6s infinite; }
-#leaderboardList > .lb-3 { border-color: #ea580c; background: linear-gradient(135deg, rgba(234,88,12,0.25), rgba(20,12,8,0.95)); animation: slideLeft 0.5s ease 0.2s backwards, bronzeSway 2.2s ease-in-out 0.7s infinite; }
-.lb-1 .lb-photo { border-color: #fbbf24 !important; }
-.lb-2 .lb-photo { border-color: #cbd5e1 !important; }
-.lb-3 .lb-photo { border-color: #ea580c !important; }
-.lb-top .lb-rank { animation: crown 1.4s ease-in-out infinite; }
 
 /* Slide animation when changing tabs */
 @keyframes pageFromRight { from { opacity: 0.2; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
@@ -245,12 +237,12 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 #depositModal > div { border: 2px solid rgba(16,185,129,0.6); box-shadow: 0 0 45px rgba(16,185,129,0.35); }
 #withdrawModal > div { border: 2px solid rgba(239,68,68,0.6); box-shadow: 0 0 45px rgba(239,68,68,0.35); }
 #joinModal > div { border: 2px solid rgba(59,130,246,0.6); box-shadow: 0 0 45px rgba(59,130,246,0.35); }
-#depositModal input.input-error, #withdrawModal input.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+#depositModal input.input-error, #withdrawModal input.input-error, #joinModal input.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 
 /* Profile stat boxes */
 .stat-box { min-width: 0; padding: 14px 6px; border-radius: 18px; text-align: center; border: 1px solid rgba(var(--c),0.45); background: linear-gradient(160deg, rgba(var(--c),0.22), rgba(13,13,18,0.95)); box-shadow: 0 0 18px rgba(var(--c),0.2); }
 .stat-box i { color: rgb(var(--c)); font-size: 1.25rem; }
-.stat-box .stat-value { color: rgb(var(--c)); font-size: 1.35rem; font-weight: 900; margin-top: 6px; overflow-wrap: anywhere; line-height: 1.2; }
+.stat-box .stat-value { color: rgb(var(--c)); font-size: 1.2rem; font-weight: 900; margin-top: 6px; overflow-wrap: anywhere; line-height: 1.2; }
 .stat-box .stat-label { color: #9ca3af; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
 
 /* ===== Auto login popup ===== */
@@ -264,10 +256,114 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 #splash.done > div { border-color: #22c55e; box-shadow: 0 0 55px rgba(34,197,94,0.6); }
 #splash.done #splashIcon { background: #16a34a; box-shadow: 0 0 35px rgba(34,197,94,0.9); animation: popIn 0.4s ease; }
 #splash.done #splashIcon::before { border: 3px solid #22c55e; animation: ringWave 0.9s ease-out infinite; }
+
+/* ===== New design ===== */
+header h1, main h2, #authScreen h1, .t-title, .stat-value, #walletBig, .hero-name { font-family: Rajdhani, system-ui, sans-serif; letter-spacing: 0.5px; }
+main h2 { font-size: 1.35rem; }
+header h1 { font-size: 1.05rem !important; }
+#walletBalance { white-space: nowrap; }
+#mainApp > div.fixed { left: 10px; right: 10px; bottom: 10px; border: 1px solid rgba(249,115,22,0.35); border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.7), 0 0 18px rgba(249,115,22,0.18); max-width: 42rem; margin: 0 auto; }
+body { padding-bottom: 110px !important; }
+
+/* Home hero */
+.hero { position: relative; overflow: hidden; padding: 18px; margin-bottom: 16px; border-radius: 26px; border: 1px solid rgba(249,115,22,0.4); background: linear-gradient(130deg, #3b0a0a, #7c2d12, #2e1065, #3b0a0a); background-size: 300% 300%; animation: heroMove 9s ease infinite; }
+@keyframes heroMove { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.hero-top { display: flex; align-items: center; gap: 12px; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); border: 2px solid #fb923c; color: #fed7aa; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.hero-hello { font-size: 11px; color: #fdba74; text-transform: uppercase; letter-spacing: 2px; }
+.hero-name { font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.1; overflow-wrap: anywhere; }
+.hero-money { margin-top: 14px; font-size: 11px; color: #fed7aa; }
+.hero-money b { display: block; font-size: 1.9rem; color: #fde68a; text-shadow: 0 0 18px rgba(251,191,36,0.6); font-family: Rajdhani, system-ui, sans-serif; }
+.hero-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.hero-actions button { padding: 10px 4px; border-radius: 14px; font-size: 12px; font-weight: 800; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); }
+.hero-actions i { display: block; text-align: center; width: 100%; font-size: 1.1rem; margin-bottom: 4px; color: #fbbf24; }
+
+/* Filter chips */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+.chip { flex: none; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #9ca3af; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+.chip.on { color: #fff; background: linear-gradient(135deg, #dc2626, #ea580c); border-color: transparent; box-shadow: 0 0 16px rgba(234,88,12,0.5); }
+
+/* Tournament cards */
+.t-card { overflow: hidden; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); background: linear-gradient(160deg, #181820, #0b0b10); }
+.t-card.live { border-color: rgba(239,68,68,0.6); box-shadow: 0 0 24px rgba(239,68,68,0.25); }
+.t-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; background: linear-gradient(120deg, rgba(220,38,38,0.35), rgba(124,58,237,0.25), rgba(234,88,12,0.3)); }
+.t-icon { flex: none; width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #fdba74; background: rgba(0,0,0,0.45); }
+.t-title { font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1.15; overflow-wrap: anywhere; }
+.t-game { font-size: 11px; font-weight: 700; color: #fdba74; }
+.t-badge { margin-left: auto; align-self: flex-start; flex: none; padding: 4px 10px; border-radius: 999px; font-size: 9px; font-weight: 900; text-transform: uppercase; background: #1d4ed8; color: #fff; }
+.live .t-badge { background: #dc2626; animation: blink 1.1s ease-in-out infinite; }
+.t-body { padding: 14px 16px 16px; }
+.t-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.t-tile { min-width: 0; padding: 9px 4px; text-align: center; border-radius: 14px; background: rgba(255,255,255,0.05); }
+.t-tile small { display: block; font-size: 9px; color: #9ca3af; text-transform: uppercase; }
+.t-tile b { font-size: 13px; color: #fbbf24; overflow-wrap: anywhere; }
+.t-timer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; font-size: 11px; color: #9ca3af; border: 1px dashed rgba(251,191,36,0.35); }
+.countdown { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 800; color: #34d399; white-space: nowrap; }
+.prizes { margin-bottom: 12px; border-radius: 14px; background: rgba(255,255,255,0.04); }
+.prizes summary { cursor: pointer; padding: 10px 12px; font-size: 12px; font-weight: 800; color: #fdba74; }
+.prizes div { display: flex; justify-content: space-between; padding: 7px 12px; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+.prizes[open] div { animation: slideLeft 0.35s ease backwards; }
+.slots { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 6px; }
+.bar { height: 8px; margin-bottom: 14px; border-radius: 999px; overflow: hidden; background: rgba(0,0,0,0.6); }
+#tournamentList .bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ef4444, #f59e0b); }
+
+/* Copy buttons, quick amounts, toast */
+.copy-btn { padding: 5px 10px; border-radius: 9px; font-size: 11px; font-weight: 800; color: #fff; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); }
+.pay-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.quick button { padding: 8px 2px; border-radius: 12px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+#toast { position: fixed; left: 50%; bottom: 105px; z-index: 110; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; white-space: nowrap; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: #059669; box-shadow: 0 0 22px rgba(16,185,129,0.7); transition: all 0.3s ease; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#offlineBar { position: fixed; top: 0; left: 0; right: 0; z-index: 105; padding: 7px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; background: #b91c1c; animation: slideDown 0.4s ease; }
+
+/* Wallet summary */
+.sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* Leaderboard podium */
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; padding-top: 14px; }
+.pod { min-width: 0; text-align: center; padding: 12px 6px; border-radius: 20px 20px 12px 12px; border: 2px solid rgba(var(--c),0.9); background: linear-gradient(180deg, rgba(var(--c),0.3), #0d0d12); }
+.pod .avatar { margin: 4px auto 6px; border-color: rgb(var(--c)); }
+.pod-medal { display: inline-block; font-size: 1.7rem; animation: crown 1.4s ease-in-out infinite; }
+.pod-name { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-amount { font-size: 12px; font-weight: 900; color: rgb(var(--c)); overflow-wrap: anywhere; }
+.pod-1 { --c: 251,191,36; min-height: 200px; animation: goldGlow 1.6s ease-in-out infinite; }
+.pod-1 .avatar { width: 68px; height: 68px; }
+.pod-2 { --c: 203,213,225; min-height: 168px; animation: silverFloat 2s ease-in-out infinite; }
+.pod-3 { --c: 234,88,12; min-height: 156px; animation: bronzeSway 2.2s ease-in-out infinite; }
+.pod.empty { opacity: 0.4; }
+.me-card { margin-top: 14px; padding: 14px; border-radius: 18px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; border: 1px solid rgba(59,130,246,0.6); background: linear-gradient(120deg, rgba(37,99,235,0.3), rgba(124,58,237,0.25)); }
+
+/* Loading skeleton */
+.skeleton { height: 150px; border-radius: 24px; background: linear-gradient(100deg, #121218 30%, #23232d 50%, #121218 70%); background-size: 300% 100%; animation: gradientMove 1s linear infinite; }
+
+/* ===== Support chat ===== */
+#chatFab { position: fixed; right: 16px; bottom: 100px; z-index: 41; width: 56px; height: 56px; border-radius: 50%; font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 0 24px rgba(99,102,241,0.8); animation: bounceSmall 1.8s ease-in-out infinite; }
+#chatBadge { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; background: #ef4444; animation: beat 1s infinite; }
+#chatModal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); animation: fadeIn 0.2s ease; }
+.chat-box { width: 100%; max-width: 440px; height: 100%; max-height: 640px; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; border: 2px solid rgba(99,102,241,0.7); background: #0e0e15; box-shadow: 0 0 45px rgba(99,102,241,0.4); animation: sheetUp 0.45s ease backwards; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 14px; background: linear-gradient(120deg, #1e3a8a, #4c1d95); }
+.chat-head p { font-size: 11px; color: #c7d2fe; }
+.chat-head button { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.35); }
+#chatMessages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.msg { max-width: 82%; padding: 9px 13px; border-radius: 18px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; animation: popIn 0.3s ease; }
+.msg small { display: block; font-size: 9px; opacity: 0.65; margin-top: 3px; }
+.msg.me { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #6d28d9); border-bottom-right-radius: 4px; }
+.msg.them { align-self: flex-start; background: #23232e; border-bottom-left-radius: 4px; }
+.chat-send { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+.chat-send input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 999px; background: #000; border: 1px solid rgba(255,255,255,0.15); outline: none; font-size: 14px; }
+.chat-send button { flex: none; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #7c3aed); }
+
+/* ===== Deposit receipt ===== */
+.receipt-box { display: block; padding: 14px; text-align: center; border-radius: 14px; cursor: pointer; border: 2px dashed rgba(16,185,129,0.6); background: rgba(16,185,129,0.08); color: #34d399; font-size: 14px; font-weight: 800; }
+.receipt-box img { max-height: 180px; max-width: 100%; margin: 10px auto 0; border-radius: 10px; animation: popIn 0.4s ease; }
+.receipt-box.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 </style>
 </head>
 <body class="pb-24">
 
+<div id="offlineBar" class="hidden"><i class="fa-solid fa-wifi"></i> You are offline</div>
+<div id="toast"></div>
 <div id="embers"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
 <!-- Auto Login Popup -->
@@ -345,10 +441,28 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 
     <main class="max-w-2xl mx-auto p-4">
         <div id="homePage">
-            <div class="flex items-center justify-between mb-4">
+            <div class="hero">
+                <div class="hero-top">
+                    <div class="avatar" id="heroAvatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="min-w-0"><p class="hero-hello">Welcome</p><p class="hero-name" id="heroName">Player</p></div>
+                </div>
+                <p class="hero-money">Your balance<b id="heroBalance">PKR 0.00</b></p>
+                <div class="hero-actions">
+                    <button onclick="showDepositModal()"><i class="fa-solid fa-circle-plus"></i>Deposit</button>
+                    <button onclick="showWithdrawModal()"><i class="fa-solid fa-money-bill-transfer"></i>Withdraw</button>
+                    <button onclick="openTab('leaderboard')"><i class="fa-solid fa-ranking-star"></i>Top 10</button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between mb-3">
                 <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fire text-orange-500"></i> Active Tournaments</h2>
             </div>
-            <div id="tournamentList" class="space-y-4"></div>
+            <div class="chips">
+                <button class="chip on" data-filter="all">All</button>
+                <button class="chip" data-filter="upcoming">Upcoming</button>
+                <button class="chip" data-filter="live">Live</button>
+                <button class="chip" data-filter="joined">Joined</button>
+            </div>
+            <div id="tournamentList" class="space-y-4"><div class="skeleton"></div><div class="skeleton"></div></div>
         </div>
 
         <div id="myTournamentsPage" class="hidden">
@@ -368,6 +482,7 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
                 <p class="text-[11px] text-gray-400 mt-1" id="lbReset">Resets on the 1st of every month</p>
             </div>
             <div id="leaderboardList" class="space-y-3"></div>
+            <div id="leaderboardMe"></div>
         </div>
 
         <div id="walletPage" class="hidden space-y-5">
@@ -379,6 +494,11 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
  <button onclick="showDepositModal()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 p-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition">Deposit</button>
                     <button onclick="showWithdrawModal()" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 p-3 rounded-xl font-bold text-sm shadow-lg shadow-red-600/20 transition">Withdraw</button>
                 </div>
+            </div>
+            <div class="sum-grid">
+                <div class="stat-box" style="--c:16,185,129"><i class="fa-solid fa-arrow-down"></i><p class="stat-value" id="sumDeposit">0</p><p class="stat-label">Deposit Today</p></div>
+                <div class="stat-box" style="--c:239,68,68"><i class="fa-solid fa-arrow-up"></i><p class="stat-value" id="sumWithdraw">0</p><p class="stat-label">Withdraw Today</p></div>
+                <div class="stat-box" style="--c:245,158,11"><i class="fa-solid fa-hourglass-half"></i><p class="stat-value" id="sumPending">0</p><p class="stat-label">Pending</p></div>
             </div>
             <div>
                 <h3 class="font-bold text-sm text-gray-300 mb-3">Transaction History</h3>
@@ -412,6 +532,10 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
                 <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
                 <p class="text-xs text-gray-400 mb-4">Contact us for any deposit, withdrawal or tournament issue.</p>
                 <div class="space-y-3">
+                    <button onclick="openChat()" class="w-full flex items-center gap-3 text-left bg-indigo-500/10 border border-indigo-500/30 p-3.5 rounded-xl transition">
+                        <i class="fa-solid fa-comments text-xl text-indigo-400"></i>
+                        <div><p class="text-sm font-bold text-white">Live Chat Support</p><p class="text-xs text-indigo-300">Send a message to the admin</p></div>
+                    </button>
                     <a href="https://wa.me/923116611590" target="_blank" rel="noopener" class="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 p-3.5 rounded-xl transition">
                         <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
                         <div><p class="text-sm font-bold text-white">WhatsApp Support</p><p class="text-xs text-emerald-400">03116611590</p></div>
@@ -428,6 +552,8 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
         </div>
     </main>
 
+    <button id="chatFab" onclick="openChat()" aria-label="Support chat"><i class="fa-solid fa-comments"></i><span id="chatBadge" class="hidden"></span></button>
+
     <!-- Bottom Navigation -->
     <div class="fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-lg border-t border-white/10 z-40">
         <div class="max-w-2xl mx-auto grid grid-cols-6 gap-1 p-2">
@@ -441,19 +567,41 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
     </div>
 </div>
 
+<!-- Support Chat -->
+<div id="chatModal" class="hidden">
+    <div class="chat-box">
+        <div class="chat-head">
+            <i class="fa-solid fa-headset text-2xl text-white"></i>
+            <div><b>Support Chat</b><p>We reply as soon as possible</p></div>
+            <button onclick="closeChat()" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="chatMessages"></div>
+        <div class="chat-send">
+            <input type="text" id="chatInput" maxlength="1000" placeholder="Type your message..." autocomplete="off">
+            <button onclick="sendMessage()" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
 <!-- Modals -->
 <div id="depositModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-arrow-down-to-bracket"></i> Deposit Money</h2>
         <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"><i class="fa-solid fa-circle-info"></i> Minimum Deposit: PKR 50</p>
 <div class="space-y-3 mb-4">
-            <div class="bg-black/50 p-3.5 rounded-xl border border-white/5"><p class="text-xs text-gray-400">Easypaisa</p><p class="font-bold text-white text-sm" id="epNumber">03116611590</p><p class="text-xs text-emerald-400" id="epName">Rabia Rasheed</p></div>
-            <div class="bg-black/50 p-3.5 rounded-xl border border-white/5"><p class="text-xs text-gray-400">JazzCash</p><p class="font-bold text-white text-sm" id="jcNumber">03315280694</p><p class="text-xs text-emerald-400" id="jcName">Rabia Rasheed</p></div>
+            <div class="bg-black/50 p-3.5 rounded-xl border border-white/5 pay-row"><div><p class="text-xs text-gray-400">Easypaisa</p><p class="font-bold text-white text-sm" id="epNumber">03116611590</p><p class="text-xs text-emerald-400" id="epName">Rabia Rasheed</p></div><button class="copy-btn" data-copy-from="epNumber"><i class="fa-solid fa-copy"></i> Copy</button></div>
+            <div class="bg-black/50 p-3.5 rounded-xl border border-white/5 pay-row"><div><p class="text-xs text-gray-400">JazzCash</p><p class="font-bold text-white text-sm" id="jcNumber">03315280694</p><p class="text-xs text-emerald-400" id="jcName">Rabia Rasheed</p></div><button class="copy-btn" data-copy-from="jcNumber"><i class="fa-solid fa-copy"></i> Copy</button></div>
         </div>
+        <div class="quick"><button data-amount="50" data-input="depositAmount">50</button><button data-amount="100" data-input="depositAmount">100</button><button data-amount="500" data-input="depositAmount">500</button><button data-amount="1000" data-input="depositAmount">1000</button></div>
         <div class="space-y-3 mb-5">
             <input type="number" id="depositAmount" min="50" placeholder="Amount PKR (minimum 50)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm">
             <input type="text" id="depositTid" placeholder="Transaction ID (TID)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm">
             <select id="depositMethod" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm text-gray-300"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option></select>
+            <label id="receiptBox" class="receipt-box">
+                <input type="file" id="depositReceipt" accept="image/*" class="hidden" onchange="pickReceipt(this)">
+                <span id="receiptHint"><i class="fa-solid fa-receipt"></i> Upload Payment Receipt</span>
+                <img id="receiptPreview" class="hidden" alt="Receipt preview">
+            </label>
         </div>
         <div class="grid grid-cols-2 gap-3"><button onclick="closeDepositModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="depositBtn" onclick="submitDeposit()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Submit</button></div>
     </div>
@@ -464,6 +612,7 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
         <h2 class="text-lg font-bold mb-4 text-red-400 flex items-center gap-2"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Money</h2>
         <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400"><i class="fa-solid fa-circle-info"></i> Minimum Withdrawal: PKR 100</p>
         <p class="text-xs text-gray-400 mb-4 bg-white/5 p-3 rounded-xl border border-white/5">Available Balance: <span class="text-amber-400 font-bold" id="withdrawBalance">PKR 0</span></p>
+        <div class="quick"><button data-amount="100" data-input="withdrawAmount">100</button><button data-amount="200" data-input="withdrawAmount">200</button><button data-amount="500" data-input="withdrawAmount">500</button><button data-amount="Max" data-input="withdrawAmount">Max</button></div>
         <div class="space-y-3 mb-5">
             <input type="number" id="withdrawAmount" min="100" placeholder="Amount PKR (minimum 100)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm">
             <select id="withdrawMethod" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm text-gray-300"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option></select>
@@ -482,7 +631,7 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
             <p class="text-xs text-amber-400">Entry Fee: PKR <span id="joinTFee"></span></p>
         </div>
         <input type="text" id="joinGameUsername" placeholder="Your In-Game Username" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 text-sm mb-5">
-        <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button onclick="confirmJoin()" class="bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="joinBtn" onclick="confirmJoin()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
     </div>
 </div>
 
@@ -582,6 +731,7 @@ auth.onAuthStateChanged((user) => {
             watchTournaments();
             loadTransactions();
             loadNotifications();
+            loadChat();
         });
     } else {
         if(currentUser) stopListeners();
@@ -821,6 +971,9 @@ function loadUserData(){
             const money = v => 'PKR ' + v.toFixed(2);
             countTo('walletBalance', parseFloat(u.wallet_balance) || 0, money);
             countTo('walletBig', parseFloat(u.wallet_balance) || 0, money);
+            countTo('heroBalance', parseFloat(u.wallet_balance) || 0, money);
+            document.getElementById('heroName').innerText = u.username || 'Player';
+            document.getElementById('heroAvatar').innerHTML = avatarHtml(u.photo);
             document.getElementById('withdrawBalance').innerText = 'PKR ' + parseFloat(u.wallet_balance||0).toFixed(2);
             document.getElementById('profileName').innerText = u.username || 'User';
             document.getElementById('profileEmail').innerText = u.email || currentUser.email;
@@ -853,6 +1006,10 @@ function showAvatar(src){
     document.getElementById('avatarIcon').classList.toggle('hidden', ok);
 }
 
+function avatarHtml(src){
+    return isSafePhoto(src) ? `<img src="${src}" alt="">` : '<i class="fa-solid fa-user"></i>';
+}
+
 // Pick a photo from the gallery, crop it square, shrink and save
 function uploadPhoto(input){
     const file = input.files[0];
@@ -875,6 +1032,59 @@ function uploadPhoto(input){
     image.onerror = ()=>{ URL.revokeObjectURL(url); showPopup('This photo could not be opened', 'error'); };
     image.src = url;
 }
+
+// Open a tab from any button
+function openTab(page){
+    [...document.querySelectorAll('.tab-btn')].find(b=>b.getAttribute('onclick').includes("'" + page + "'")).click();
+}
+
+let toastTimer = null;
+function toast(text){
+    const box = document.getElementById('toast');
+    box.innerText = text;
+    box.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> box.classList.remove('show'), 1800);
+}
+
+function copyText(text){
+    const fallback = ()=>{
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        toast(ok ? 'Copied!' : 'Press and hold to copy');
+    };
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('Copied!'), fallback);
+    else fallback();
+}
+
+// Copy buttons, quick amounts and filter chips
+document.addEventListener('click', e=>{
+    const copy = e.target.closest('[data-copy], [data-copy-from]');
+    if(copy) return copyText(copy.dataset.copyFrom ? document.getElementById(copy.dataset.copyFrom).innerText : copy.dataset.copy);
+    const quick = e.target.closest('[data-amount]');
+    if(quick){
+        const value = quick.dataset.amount === 'Max' ? Math.floor(parseFloat(myData.wallet_balance) || 0) : quick.dataset.amount;
+        const input = document.getElementById(quick.dataset.input);
+        input.value = value;
+        input.classList.remove('input-error');
+        return;
+    }
+    const chip = e.target.closest('[data-filter]');
+    if(chip){
+        tournamentFilter = chip.dataset.filter;
+        document.querySelectorAll('.chip').forEach(c=> c.classList.toggle('on', c === chip));
+        renderTournaments();
+    }
+});
+
+function showOnlineState(){ document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine !== false); }
+window.addEventListener('online', ()=>{ showOnlineState(); toast('Back online'); });
+window.addEventListener('offline', showOnlineState);
+showOnlineState();
 
 function showPage(event, page){
     const pages = ['home','myTournaments','notifications','leaderboard','wallet','profile'];
@@ -968,12 +1178,12 @@ function loadNotifications(){
                 if(!notif.read) unreadCount++;
                 const readClass = notif.read? 'opacity-60' : 'border-l-4 border-amber-500 bg-amber-500/5';
                 const iconClass = notif.type=='room_details'? 'fa-key text-emerald-400' : 'fa-bell text-amber-400';
-                html += `<div onclick="openNotification('${notif.key}')" class="glass-card p-4 rounded-2xl cursor-pointer ${readClass} transition">
+                html += `<div onclick="openNotification(event, '${notif.key}')" class="glass-card p-4 rounded-2xl cursor-pointer ${readClass} transition">
                     <div class="flex items-start gap-3">
                         <div class="p-2 rounded-xl bg-white/5 mt-0.5"><i class="fa-solid ${iconClass} text-base"></i></div>
                         <div class="flex-1">
-                            <p class="font-bold text-sm ${notif.read?'text-gray-300':'text-white'}">${notif.title}</p>
-                            <p class="text-xs text-gray-400 mt-1">${notif.message}</p>
+                            <p class="font-bold text-sm ${notif.read?'text-gray-300':'text-white'}">${escapeHtml(notif.title)}</p>
+                            <p class="text-xs text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
                             <p class="text-[10px] text-gray-500 mt-2">${new Date(notif.created_at).toLocaleString('en-PK')}</p>
                         </div>
                         ${!notif.read? '<span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>' : ''}
@@ -995,9 +1205,9 @@ function loadNotifications(){
     });
 }
 
-function openNotification(notifKey){
+function openNotification(event, notifKey){
     db.ref('notifications/'+currentUser.uid+'/'+notifKey+'/read').set(true);
-    showPage(event, 'myTournaments');
+    openTab('myTournaments');
 }
 
 function markNotificationsRead(){
@@ -1030,7 +1240,11 @@ function watchTournaments(){
 }
 
 function stopListeners(){
+    stopChat();
+    resetReceipt();
     clearInterval(roomTimer);
+    clearInterval(dayTimer);
+    shownDay = '';
     db.ref('tournaments').off();
     db.ref('users').off();
     db.ref('users/'+currentUser.uid).off();
@@ -1172,75 +1386,102 @@ function roomBox(t){
         if(minutesLeft < -120) return note('The match time has passed.');
     }
     if(!roomId && !roomPass) return note('The admin has not added the Room ID & Password yet.');
-    const field = (label, value) => `<p class="text-white mt-1">${label}: <span class="font-mono bg-black px-2 py-0.5 rounded text-amber-400 select-all">${escapeHtml(value || '-')}</span></p>`;
+    const field = (label, value) => `<div class="pay-row mt-2"><p class="text-white">${label}: <span class="font-mono bg-black px-2 py-0.5 rounded text-amber-400 select-all">${escapeHtml(value || '-')}</span></p>${value ? `<button class="copy-btn" data-copy="${escapeHtml(value)}"><i class="fa-solid fa-copy"></i> Copy</button>` : ''}</div>`;
     return `<div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl mb-3 text-xs"><p class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-key"></i> Room Credentials:</p>${field('Room ID', roomId)}${field('Password', roomPass)}</div>`;
 }
 
+let tournamentFilter = 'all';
+const openPrizes = new Set();
+
+function countdownText(start, live){
+    if(live) return 'LIVE NOW';
+    if(!start) return 'TBA';
+    let left = Math.floor((start - Date.now()) / 1000);
+    if(left <= 0) return 'Starting soon';
+    const days = Math.floor(left / 86400);
+    if(days) return days + 'd ' + Math.floor(left % 86400 / 3600) + 'h';
+    return [Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map(n=> String(n).padStart(2, '0')).join(':');
+}
+
+// Only the timer text changes every second, the cards are not redrawn
+setInterval(()=>{
+    document.querySelectorAll('.countdown').forEach(el=>{
+        el.textContent = countdownText(Number(el.dataset.start), el.dataset.live === '1');
+    });
+}, 1000);
+
 function renderActiveTournaments(){
-        const data = allTournaments;
-        let html = '';
-        if(data){
-            Object.keys(data).forEach(key=>{
-                const t = data[key];
-                if(t.status=='completed' && t.prizes_distributed) return;
-                const joined = t.participants && t.participants[currentUser.uid];
-                const full = (t.current_players||0) >= t.max_players;
-                const startTime = t.start_time? new Date(parseTime(t.start_time)).toLocaleString('en-PK', {dateStyle: 'short', timeStyle: 'short'}) : 'TBA';
-                const rewardType = t.reward_type || 'prize';
-                
-                let rewardDetails = '';
-                if(rewardType === 'perkill'){
-                    rewardDetails = `<div class="text-xs bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl mb-3"><p class="font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-crosshairs"></i> Per Kill Reward: PKR ${t.per_kill_amount || 0}</p></div>`;
-                }else{
-                    // Clean & Clear Position Breakdown List
-let positionsHtml = '';
-                    if(t.custom_positions){
-                        let posArr = Object.keys(t.custom_positions).map(k=>({rank: k.replace('pos_', ''), prize: t.custom_positions[k]}));
-                        posArr.sort((a,b)=>parseInt(a.rank)-parseInt(b.rank));
-                        
-                        positionsHtml += `<div class="space-y-1.5 mt-2">`;
-                        posArr.forEach(p=>{
-                            positionsHtml += `<div class="flex justify-between items-center text-xs bg-black/30 px-3 py-1.5 rounded-lg border border-white/5">
-                                <span class="text-gray-300 font-semibold"><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> Rank #${p.rank}</span>
-                                <span class="text-emerald-400 font-bold">PKR ${p.prize}</span>
-                            </div>`;
-                        });
-                        positionsHtml += `</div>`;
-                    } else {
-                        positionsHtml = `<p class="text-amber-400 font-bold text-xs">Prize Pool: PKR ${t.prize_pool || 0}</p>`;
-                    }
+    let html = '';
+    Object.keys(allTournaments)
+        .filter(key=> allTournaments[key])
+        .sort((a,b)=>{
+            const order = t => String(t.status).toLowerCase() === 'live' ? 0 : String(t.status).toLowerCase() === 'completed' ? 2 : 1;
+            const x = allTournaments[a], y = allTournaments[b];
+            return order(x) - order(y) || parseTime(x.start_time) - parseTime(y.start_time);
+        })
+        .forEach(key=>{
+            const t = allTournaments[key];
+            const status = String(t.status || 'upcoming').toLowerCase();
+            if(status === 'completed' && t.prizes_distributed) return;
+            const joined = t.participants && t.participants[currentUser.uid];
+            if(tournamentFilter === 'joined' && !joined) return;
+            if((tournamentFilter === 'live' || tournamentFilter === 'upcoming') && status !== tournamentFilter) return;
 
-                    rewardDetails = `<div class="bg-white/5 p-3 rounded-2xl mb-3 border border-white/5">
-                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2"><i class="fa-solid fa-gift text-orange-400 mr-1"></i> Position Wise Prizes:</p>
-                        ${positionsHtml}
-                    </div>`;
-                }
+            const players = Number(t.current_players) || 0;
+            const max = Number(t.max_players) || 0;
+            const full = max > 0 && players >= max;
+            const percent = max ? Math.min(players / max * 100, 100) : 0;
+            const start = parseTime(t.start_time);
+            const startText = start ? new Date(start).toLocaleString('en-PK', {dateStyle: 'medium', timeStyle: 'short'}) : 'Time to be announced';
+            const perKill = t.reward_type === 'perkill';
+            const reward = perKill ? 'PKR ' + (t.per_kill_amount || 0) : 'PKR ' + (t.prize_pool || Object.values(t.custom_positions || {}).reduce((sum, v)=> sum + (Number(v) || 0), 0));
 
-                const statusBadge = t.status=='live' ? 'bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse' : t.status=='upcoming' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-gray-500/20 text-gray-400 border border-gray-500/30';
-                
-                html += `<div class="glass-card p-5 rounded-3xl border border-white/10 relative overflow-hidden">
-                    <div class="flex justify-between items-start mb-3">
-                        <div>
-                            <h3 class="font-black text-base text-white tracking-wide">${t.title}</h3>
-                            <p class="text-xs text-orange-400 font-semibold mt-0.5">${t.game}</p>
-                        </div>
-                        <span class="text-[10px] uppercase font-bold px-2.5 py-1 rounded-full ${statusBadge}">${t.status}</span>
+            let prizes = '';
+            if(!perKill && t.custom_positions){
+                const rows = Object.keys(t.custom_positions)
+                    .map(k=>({rank: parseInt(k.replace('pos_', ''), 10), prize: t.custom_positions[k]}))
+                    .sort((a,b)=>a.rank - b.rank)
+                    .map(p=>`<div><span><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> Rank #${escapeHtml(p.rank)}</span><b class="text-emerald-400">PKR ${escapeHtml(p.prize)}</b></div>`).join('');
+                prizes = `<details class="prizes" data-id="${escapeHtml(key)}"><summary><i class="fa-solid fa-gift"></i> Position Wise Prizes</summary>${rows}</details>`;
+            }
+
+            let button;
+            if(joined) button = `<button onclick="openTab('myTournaments')" class="w-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 p-3 rounded-xl font-bold text-sm"><i class="fa-solid fa-circle-check"></i> Joined - View Room Details</button>`;
+            else if(status === 'completed') button = `<button class="w-full bg-gray-800/50 text-gray-500 p-3 rounded-xl font-bold text-sm cursor-not-allowed">Match Ended</button>`;
+            else if(full) button = `<button class="w-full bg-gray-800/50 text-gray-500 p-3 rounded-xl font-bold text-sm cursor-not-allowed">Tournament Full</button>`;
+            else button = `<button onclick="joinTournament('${escapeHtml(key)}')" class="w-full bg-gradient-to-r from-red-600 to-orange-600 p-3.5 rounded-xl font-black text-sm shadow-lg shadow-red-600/25">Join Now - PKR ${escapeHtml(t.entry_fee || 0)}</button>`;
+
+            html += `<div class="t-card ${status === 'live' ? 'live' : ''}">
+                <div class="t-head">
+                    <div class="t-icon"><i class="fa-solid fa-crosshairs"></i></div>
+                    <div class="min-w-0"><h3 class="t-title">${escapeHtml(t.title)}</h3><p class="t-game">${escapeHtml(t.game)}</p></div>
+                    <span class="t-badge">${escapeHtml(status)}</span>
+                </div>
+                <div class="t-body">
+                    <div class="t-tiles">
+                        <div class="t-tile"><small>Entry Fee</small><b>PKR ${escapeHtml(t.entry_fee || 0)}</b></div>
+                        <div class="t-tile"><small>${perKill ? 'Per Kill' : 'Prize Pool'}</small><b>${escapeHtml(reward)}</b></div>
+                        <div class="t-tile"><small>Type</small><b>${perKill ? 'Per Kill' : 'Ranks'}</b></div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs mb-3 bg-black/40 p-3 rounded-2xl border border-white/5">
-                        <div><p class="text-gray-400 text-[10px] uppercase">Entry Fee</p><p class="font-black text-amber-400 text-sm">PKR ${t.entry_fee}</p></div>
-                        <div><p class="text-gray-400 text-[10px] uppercase">Type</p><p class="font-black text-emerald-400 text-sm">${rewardType === 'perkill'? 'Per Kill' : 'Custom Ranks'}</p></div>
-                    </div>
-                    ${rewardDetails}
-                    <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5"><i class="fa-solid fa-clock text-amber-400"></i> Start: ${startTime}</p>
-                    <div class="w-full bg-black/60 rounded-full h-2 mb-1.5 overflow-hidden p-0.5 border border-white/5"><div class="bg-gradient-to-r from-red-500 to-orange-500 h-full rounded-full transition-all duration-500" style="width:${((t.current_players||0)/t.max_players)*100}%"></div></div>
-                    <p class="text-[11px] text-gray-400 mb-4 flex justify-between font-medium"><span>Slots Filled</span><span class="text-white">${t.current_players||0} / ${t.max_players} Players</span></p>
-                    ${joined?`<button class="w-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 p-3 rounded-xl font-bold text-sm cursor-default flex items-center justify-center gap-2"><i class="fa-solid fa-check-circle"></i> Joined Successfully</button>`:
-                    full?`<button class="w-full bg-gray-800/50 text-gray-500 p-3 rounded-xl font-bold text-sm cursor-not-allowed border border-white/5">Tournament Full</button>`:
-                    `<button onclick="joinTournament('${key}')" class="w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 p-3 rounded-xl font-bold text-sm shadow-lg shadow-red-600/25 transition">Join Now</button>`}
-                </div>`;
-            });
-        }
-        setList('tournamentList', html || '<p class="text-center text-gray-500 glass-card p-8 rounded-3xl text-xs">No tournaments available right now</p>');
+                    <div class="t-timer"><span><i class="fa-solid fa-clock text-amber-400"></i> ${startText}</span>${status === 'completed' ? '' : `<span class="countdown" data-start="${start}" data-live="${status === 'live' ? 1 : 0}">${countdownText(start, status === 'live')}</span>`}</div>
+                    ${prizes}
+                    <div class="slots"><span>Slots Filled</span><span class="text-white">${players} / ${max} Players</span></div>
+                    <div class="bar"><div style="width:${percent}%"></div></div>
+                    ${button}
+                </div>
+            </div>`;
+        });
+    // The countdown value is ignored when checking for changes, so cards do not replay every few seconds
+    const stable = html.replace(/(<span class="countdown"[^>]*>)[^<]*/g, '$1');
+    if(lastHtml.tournamentList === stable) return;
+    lastHtml.tournamentList = stable;
+    const list = document.getElementById('tournamentList');
+    list.innerHTML = html || '<p class="text-center text-gray-500 glass-card p-8 rounded-3xl text-xs">No tournaments here right now</p>';
+    // Keep opened prize lists open after an update
+    list.querySelectorAll('details').forEach(d=>{
+        d.open = openPrizes.has(d.dataset.id);
+        d.addEventListener('toggle', ()=> d.open ? openPrizes.add(d.dataset.id) : openPrizes.delete(d.dataset.id));
+    });
 }
 
 function renderMyTournaments(){
@@ -1255,15 +1496,21 @@ function renderMyTournaments(){
                 const rewardType = t.reward_type || 'prize';
                 const kills = joined.kills || 0;
                 const perKillAmount = t.per_kill_amount || 0;
-                const earned = kills * perKillAmount;
+                const done = String(t.status).toLowerCase() === 'completed' || t.prizes_distributed;
+                const earned = Number(joined.winnings) || kills * perKillAmount;
                 let rewardText = '';
                 if(rewardType === 'perkill'){
-                    rewardText = `<div class="bg-emerald-950/40 border border-emerald-500/20 p-3 rounded-xl mb-3 text-xs"><p class="text-emerald-400 font-bold">Kills: ${kills} | Earned: PKR ${earned}</p></div>`;
+                    rewardText = `<div class="bg-emerald-950/40 border border-emerald-500/20 p-3 rounded-xl mb-3 text-xs"><p class="text-emerald-400 font-bold">Kills: ${escapeHtml(kills)} | Earned: PKR ${escapeHtml(earned)}</p></div>`;
+                } else if(done){
+                    // Final position and prize
+                    const result = tournamentResult(currentUser.uid, t);
+                    if(joined.rank || (result && result.amount)) rewardText = `<div class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl mb-3 text-xs"><p class="text-amber-400 font-bold"><i class="fa-solid fa-trophy"></i> ${joined.rank ? 'Position #' + escapeHtml(joined.rank) + ' | ' : ''}Prize: PKR ${escapeHtml(result ? result.amount : 0)}</p></div>`;
                 }
 
                 html += `<div class="glass-card p-5 rounded-3xl border border-white/10 mb-4">
-                    <h3 class="font-black text-base text-white mb-1">${t.title}</h3>
-                    <p class="text-xs text-orange-400 font-semibold mb-3">${t.game}</p>
+                    <h3 class="t-title mb-1">${escapeHtml(t.title)}</h3>
+                    <p class="text-xs text-orange-400 font-semibold mb-1">${escapeHtml(t.game)}</p>
+                    <p class="text-[11px] text-gray-400 mb-3"><i class="fa-solid fa-calendar-days"></i> ${startTime}</p>
                     ${rewardText}
                     ${roomBox(t)}
                 </div>`;
@@ -1291,49 +1538,35 @@ function closeJoinModal(){
 }
 
 function confirmJoin(){
+    const btn = document.getElementById('joinBtn');
+    if(btn.classList.contains('auth-state')) return;
+    const tid = selectedTid;
     const gameUsername = document.getElementById('joinGameUsername').value.trim();
-    if(!gameUsername) return showPopup('Enter your In-Game Username');
+    if(!gameUsername) return invalidInput(btn, 'Pay & Join', ['joinGameUsername'], 'Enter your In-Game Username');
 
-    db.ref('tournaments/'+selectedTid).once('value').then(tSnap=>{
-        const t = tSnap.val();
+    submitWithTick(btn, 'Pay & Join', async ()=>{
+        const t = (await db.ref('tournaments/'+tid).once('value')).val();
+        const u = (await db.ref('users/'+currentUser.uid).once('value')).val() || {};
+        if(!t) throw new Error('This tournament is no longer available');
+        if(t.participants && t.participants[currentUser.uid]) throw new Error('You have already joined this tournament');
+        if(String(t.status).toLowerCase() === 'completed') throw new Error('This match has ended');
+        if(Number(t.max_players) > 0 && (t.current_players || 0) >= Number(t.max_players)) throw new Error('Tournament is full');
         const entryFee = parseFloat(t.entry_fee || 0);
+        const balance = parseFloat(u.wallet_balance || 0);
+        if(balance < entryFee) throw new Error('Insufficient balance! Please deposit first.');
 
-        db.ref('users/'+currentUser.uid).once('value').then(uSnap=>{
-            const u = uSnap.val();
-            const balance = parseFloat(u.wallet_balance || 0);
-
-            if(balance < entryFee) {
-                showPopup('Insufficient balance! Please deposit first.', 'error');
-                closeJoinModal();
-                return;
-            }
-
-            if(t.participants && t.participants[currentUser.uid]){
-                closeJoinModal();
-                return showPopup('You have already joined this tournament');
-            }
-
-            const newBalance = balance - entryFee;
-            const currentPlayers = (t.current_players || 0) + 1;
-
-            let updates = {};
-            updates['users/'+currentUser.uid+'/wallet_balance'] = newBalance;
-            updates['users/'+currentUser.uid+'/total_joined'] = totalJoined(currentUser.uid, u) + 1;
-            updates['users/'+currentUser.uid+'/joined_ids/'+selectedTid] = true;
-            updates['tournaments/'+selectedTid+'/current_players'] = currentPlayers;
-            updates['tournaments/'+selectedTid+'/participants/'+currentUser.uid] = {
-                game_username: gameUsername,
-                joined_at: Date.now()
-            };
-
-            db.ref().update(updates).then(()=>{
-                showPopup('Tournament joined!', 'success');
-                closeJoinModal();
-            }).catch(err=>{
-                showPopup(err.message, 'error');
-            });
-        });
-    });
+        const updates = {};
+        updates['users/'+currentUser.uid+'/wallet_balance'] = balance - entryFee;
+        updates['users/'+currentUser.uid+'/total_joined'] = totalJoined(currentUser.uid, u) + 1;
+        updates['users/'+currentUser.uid+'/joined_ids/'+tid] = true;
+        updates['users/'+currentUser.uid+'/last_join'] = tid; // checked by database rules
+        updates['tournaments/'+tid+'/current_players'] = (t.current_players || 0) + 1;
+        updates['tournaments/'+tid+'/participants/'+currentUser.uid] = {
+            game_username: gameUsername,
+            joined_at: Date.now()
+        };
+        await db.ref().update(updates);
+    }, closeJoinModal, 'Tournament joined!');
 }
 
 function showDepositModal(){ document.getElementById('depositModal').classList.remove('hidden'); }
@@ -1353,9 +1586,60 @@ async function submitWithTick(btn, label, action, closeModal, successText){
     } catch(e) {
         setAuthButton(btn, 'fail');
         await wait(700);
-        showPopup(slow ? 'The connection is slow. Check Transaction History before trying again.' : e.message, 'error');
+        showPopup(slow ? 'The connection is slow. Please check your history before trying again.' : e.message, 'error');
     }
     resetAuthButton(btn, label);
+}
+
+// Receipt picture is made smaller before saving
+let receiptImage = '';
+
+function pickReceipt(input){
+    const file = input.files[0];
+    input.value = '';
+    if(!file) return;
+    if(!file.type.startsWith('image/')) return showPopup('Please select a picture of the receipt');
+
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = ()=>{
+        let side = 1200, quality = 0.75, data = '';
+        // Shrink until the picture is small enough
+        for(let i = 0; i < 8; i++){
+            const scale = Math.min(1, side / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            data = canvas.toDataURL('image/jpeg', quality);
+            if(data.length <= 350000) break;
+            side = Math.round(side * 0.8);
+            quality = Math.max(0.5, quality - 0.05);
+        }
+        URL.revokeObjectURL(url);
+        receiptImage = data;
+        const preview = document.getElementById('receiptPreview');
+        preview.src = data;
+        preview.classList.remove('hidden');
+        document.getElementById('receiptHint').innerHTML = '<i class="fa-solid fa-circle-check"></i> Receipt added - tap to change';
+        document.getElementById('receiptBox').classList.remove('input-error');
+    };
+    image.onerror = ()=>{
+        URL.revokeObjectURL(url);
+        showPopup('This picture could not be opened. Please choose another one.', 'error');
+    };
+    image.src = url;
+}
+
+function resetReceipt(){
+    receiptImage = '';
+    const preview = document.getElementById('receiptPreview');
+    preview.removeAttribute('src');
+    preview.classList.add('hidden');
+    document.getElementById('receiptHint').innerHTML = '<i class="fa-solid fa-receipt"></i> Upload Payment Receipt';
 }
 
 function submitDeposit(){
@@ -1371,15 +1655,26 @@ function submitDeposit(){
     if(bad.length) return invalidInput(btn, 'Submit', bad, 'Please fill in all deposit fields correctly');
     if(amount < MIN_DEPOSIT) return invalidInput(btn, 'Submit', ['depositAmount'], 'Minimum deposit is PKR ' + MIN_DEPOSIT);
 
-    submitWithTick(btn, 'Submit', ()=> db.ref('deposits').push({
-        user_id: currentUser.uid,
-        amount: amount,
-        transaction_id: tid,
-        payment_method: method,
-        status: 'pending',
-        created_at: Date.now()
-    }), ()=>{
+    if(!receiptImage) return invalidInput(btn, 'Submit', ['receiptBox'], 'Please upload your payment receipt');
+
+    submitWithTick(btn, 'Submit', ()=>{
+        // The request and its receipt are saved together
+        const key = db.ref('deposits').push().key;
+        return db.ref().update({
+            ['deposits/' + key]: {
+                user_id: currentUser.uid,
+                amount: amount,
+                transaction_id: tid,
+                payment_method: method,
+                has_receipt: true,
+                status: 'pending',
+                created_at: Date.now()
+            },
+            ['receipts/' + key]: { user_id: currentUser.uid, image: receiptImage, created_at: Date.now() }
+        });
+    }, ()=>{
         closeDepositModal();
+        resetReceipt();
         document.getElementById('depositAmount').value = '';
         document.getElementById('depositTid').value = '';
     }, 'Deposit request sent! The admin will verify it soon.');
@@ -1412,6 +1707,7 @@ function submitWithdraw(){
         const key = db.ref('withdraws').push().key;
         const updates = {};
         updates['users/'+currentUser.uid+'/wallet_balance'] = balance - amount;
+        updates['users/'+currentUser.uid+'/last_withdraw'] = key; // checked by database rules
         updates['withdraws/'+key] = {
             user_id: currentUser.uid,
             amount: amount,
@@ -1430,14 +1726,88 @@ function submitWithdraw(){
     }, 'Withdrawal request sent!');
 }
 
+// Support chat: chats/{uid}/messages and chats/{uid}/meta
+let chatUnread = 0;
+let chatPath = null;
+
+function loadChat(){
+    chatPath = 'chats/' + currentUser.uid;
+    const box = document.getElementById('chatMessages');
+    const hello = '<p class="text-center text-gray-500 text-xs py-6">Hello! Write your problem here and the admin will reply.</p>';
+    box.innerHTML = hello;
+    db.ref(chatPath + '/messages').limitToLast(100).on('value', snap=>{
+        let html = '';
+        snap.forEach(child=>{
+            const m = child.val();
+            const time = new Date(m.created_at).toLocaleString('en-PK', {dateStyle: 'short', timeStyle: 'short'});
+            html += `<div class="msg ${m.from === 'user' ? 'me' : 'them'}">${escapeHtml(m.text)}<small>${m.from === 'user' ? 'You' : 'Admin'} - ${time}</small></div>`;
+        });
+        box.innerHTML = html || hello;
+        box.scrollTop = box.scrollHeight;
+    }, ()=>{ box.innerHTML = '<p class="text-center text-red-400 text-xs py-6">Chat is not available. Please use WhatsApp support.</p>'; });
+
+    db.ref(chatPath + '/meta/unread_user').on('value', snap=>{
+        const count = Number(snap.val()) || 0;
+        if(count && chatIsOpen()) return markChatRead();
+        if(count > chatUnread){ ringBell(); toast('New message from support'); }
+        chatUnread = count;
+        const badge = document.getElementById('chatBadge');
+        badge.innerText = count;
+        badge.classList.toggle('hidden', !count);
+    });
+}
+
+function chatIsOpen(){ return !document.getElementById('chatModal').classList.contains('hidden'); }
+function markChatRead(){ db.ref(chatPath + '/meta/unread_user').set(0); }
+
+function openChat(){
+    document.getElementById('chatModal').classList.remove('hidden');
+    const box = document.getElementById('chatMessages');
+    box.scrollTop = box.scrollHeight;
+    if(chatUnread) markChatRead();
+}
+function closeChat(){ document.getElementById('chatModal').classList.add('hidden'); }
+
+function stopChat(){
+    if(!chatPath) return;
+    db.ref(chatPath + '/messages').off();
+    db.ref(chatPath + '/meta/unread_user').off();
+    chatPath = null;
+    chatUnread = 0;
+    closeChat();
+    document.getElementById('chatInput').value = '';
+    document.getElementById('chatMessages').innerHTML = '';
+}
+
+function sendMessage(){
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if(!text || !chatPath) return;
+    input.value = '';
+    const key = db.ref(chatPath + '/messages').push().key;
+    db.ref().update({
+        [chatPath + '/messages/' + key]: { from: 'user', text: text, created_at: Date.now() },
+        [chatPath + '/meta/username']: myData.username || '',
+        [chatPath + '/meta/email']: currentUser.email || myData.email || '',
+        [chatPath + '/meta/last_message']: text,
+        [chatPath + '/meta/last_from']: 'user',
+        [chatPath + '/meta/last_at']: Date.now(),
+        [chatPath + '/meta/unread_admin']: firebase.database.ServerValue.increment(1)
+    }).catch(e=>{
+        input.value = text;
+        showPopup('Message not sent: ' + e.message, 'error');
+    });
+}
+document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') sendMessage(); });
+
 function escapeHtml(value){
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function getStatusInfo(status){
     const s = String(status || 'pending').trim().toLowerCase();
-    if(['approved','approve','completed','success'].includes(s)) return { label: 'Approved', badge: 'text-emerald-400 bg-emerald-500/10' };
-    if(['rejected','reject','declined','cancelled'].includes(s)) return { label: 'Rejected', badge: 'text-red-400 bg-red-500/10' };
+    if(['approved','approve','accepted','accept','completed','complete','success','successful','paid','done'].includes(s)) return { label: 'Approved', badge: 'text-emerald-400 bg-emerald-500/10' };
+    if(['rejected','reject','declined','decline','cancelled','canceled','cancel','failed','refunded'].includes(s)) return { label: 'Rejected', badge: 'text-red-400 bg-red-500/10' };
     return { label: 'Pending', badge: 'status-pending text-amber-400 bg-amber-500/10' };
 }
 
@@ -1471,6 +1841,13 @@ function loadTransactions(){
             </div>`;
         });
         box.innerHTML = html || '<p class="text-center text-gray-500 text-xs py-3">No transactions found</p>';
+
+        // Totals count only today's approved requests, so they start from zero every day
+        shownDay = dayKey(Date.now());
+        const approved = list => list.reduce((sum, d)=> sum + (getStatusInfo(d.status).label === 'Approved' && dayKey(parseTime(d.approved_at || d.created_at)) === shownDay ? Number(d.amount) || 0 : 0), 0);
+        countTo('sumDeposit', approved(deposits));
+        countTo('sumWithdraw', approved(withdraws));
+        countTo('sumPending', all.filter(d=> getStatusInfo(d.status).label === 'Pending').length);
     }
 
     function listen(path, type, save){
@@ -1488,6 +1865,19 @@ function loadTransactions(){
 
     listen('deposits', 'deposit', list => deposits = list);
     listen('withdraws', 'withdraw', list => withdraws = list);
+
+    // Reset the totals at midnight, even if the app stays open
+    clearInterval(dayTimer);
+    dayTimer = setInterval(()=>{ if(shownDay && shownDay !== dayKey(Date.now())) render(); }, 10000);
+}
+
+let dayTimer = null;
+let shownDay = '';
+
+// Day in Pakistan time, for example "2026-11-30"
+function dayKey(ms){
+    if(!(ms > 0 && ms < 8e15)) return '';
+    return new Date(ms + 5 * 3600000).toISOString().slice(0, 10);
 }
 
 // Monthly leaderboard: top 10 by approved deposits, starts fresh on the 1st
@@ -1547,23 +1937,28 @@ function renderLeaderboard(){
     Object.keys(totals).forEach(uid=>{
         const u = allUsers[uid];
         if(!u || isBanned(u)) return; // deleted and banned accounts are hidden
-        users.push({...u, total: totals[uid]});
+        users.push({...u, uid: uid, total: totals[uid]});
     });
     users.sort((a,b)=>b.total - a.total);
 
-    let html = '';
-    users.slice(0, 10).forEach((u, index)=>{
-        const rank = index + 1;
-        const medal = ['👑', '🥈', '🥉'][index];
-        const name = escapeHtml(u.username || u.game_username || 'Player');
-        const photo = isSafePhoto(u.photo)
-            ? `<img src="${u.photo}" alt="" class="w-full h-full object-cover">`
-            : `<i class="fa-solid fa-user text-sm text-gray-400"></i>`;
-        html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${medal ? 'lb-top lb-' + rank : ''}">
+    const nameOf = u => escapeHtml(u.username || u.game_username || 'Player');
+    // Podium order on screen: 2nd, 1st, 3rd
+    const podium = [2, 1, 3].map(rank=>{
+        const u = users[rank - 1];
+        const medal = ['👑', '🥈', '🥉'][rank - 1];
+        return `<div class="pod pod-${rank} ${u ? '' : 'empty'}"><span class="pod-medal">${medal}</span>
+            <div class="avatar">${avatarHtml(u && u.photo)}</div>
+            <p class="pod-name">${u ? nameOf(u) : 'Open spot'}</p>
+            <p class="pod-amount">${u ? 'PKR ' + u.total.toFixed(0) : '-'}</p></div>`;
+    }).join('');
+
+    let html = users.length ? `<div class="podium">${podium}</div>` : '';
+    users.slice(3, 10).forEach((u, index)=>{
+        html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <span class="lb-rank w-8 h-8 shrink-0 flex items-center justify-center font-black ${medal ? 'text-2xl' : 'text-xs rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400'}">${medal || '#' + rank}</span>
-                <div class="lb-photo w-11 h-11 shrink-0 rounded-full overflow-hidden bg-black/60 border-2 border-white/10 flex items-center justify-center">${photo}</div>
-                <p class="font-bold text-sm text-white truncate">${name}</p>
+                <span class="w-8 h-8 shrink-0 flex items-center justify-center font-black text-xs rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">#${index + 4}</span>
+                <div class="avatar" style="width:44px;height:44px">${avatarHtml(u.photo)}</div>
+                <p class="font-bold text-sm text-white truncate">${nameOf(u)}</p>
             </div>
             <div class="text-right shrink-0">
                 <p class="font-black text-amber-400 text-sm">PKR ${u.total.toFixed(0)}</p>
@@ -1572,6 +1967,15 @@ function renderLeaderboard(){
         </div>`;
     });
     setList('leaderboardList', html || '<p class="text-center text-gray-500 glass-card p-6 rounded-2xl text-xs">No approved deposits yet this month. Be the first!</p>');
+
+    // The logged in player's own position
+    const mine = currentUser ? users.findIndex(u=> u.uid === currentUser.uid) : -1;
+    let myText = 'Deposit this month to appear on the leaderboard';
+    if(mine > -1){
+        myText = 'Your rank: #' + (mine + 1) + ' &nbsp;|&nbsp; PKR ' + users[mine].total.toFixed(0);
+        if(mine > 9) myText += '<br>PKR ' + (Math.floor(users[9].total - users[mine].total) + 1) + ' more to enter the Top 10';
+    }
+    setList('leaderboardMe', `<div class="me-card">${myText}</div>`);
 }
 </script>
 </body>
