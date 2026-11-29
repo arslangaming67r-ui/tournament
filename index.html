@@ -222,11 +222,62 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 #depositModal input:nth-child(2), #withdrawModal select { animation-delay: 0.18s; }
 #depositModal select, #withdrawModal input:nth-child(3) { animation-delay: 0.26s; }
 #withdrawModal input:nth-child(4) { animation-delay: 0.34s; }
+
+/* ===== Popups ===== */
+@keyframes sheetUp { 0% { opacity: 0; transform: translateY(80px) scale(0.85); } 65% { opacity: 1; transform: translateY(-8px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes ringWave { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+#popup { --c: 245,158,11; background: radial-gradient(circle at 50% 45%, rgba(var(--c),0.25), rgba(0,0,0,0.88) 65%); }
+#popup[data-type="success"] { --c: 16,185,129; }
+#popup[data-type="error"] { --c: 239,68,68; }
+#popup > div { position: relative; overflow: hidden; border: 2px solid rgba(var(--c),0.7); box-shadow: 0 0 50px rgba(var(--c),0.45), inset 0 0 30px rgba(var(--c),0.1); animation: sheetUp 0.5s ease backwards; }
+#popup.popup-error > div { animation: sheetUp 0.5s ease backwards, shake 0.5s ease 0.5s; }
+#popupIcon { position: relative; box-shadow: 0 0 35px rgba(var(--c),0.9); animation: popIn 0.55s ease 0.15s backwards; }
+#popupIcon::before, #popupIcon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgb(var(--c)); animation: ringWave 1.4s ease-out infinite; }
+#popupIcon::after { animation-delay: 0.7s; }
+#popupTitle { color: rgb(var(--c)); text-shadow: 0 0 14px rgba(var(--c),0.7); font-size: 1.4rem; }
+#popupOk { background: rgb(var(--c)); box-shadow: 0 6px 22px rgba(var(--c),0.5); }
+#popupBar { display: none; position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: rgb(var(--c)); transform-origin: left; }
+#popup[data-type="success"] #popupBar { display: block; animation: shrink 3.5s linear forwards; }
+
+/* Deposit, withdraw and join popups */
+#depositModal > div, #withdrawModal > div, #joinModal > div { position: relative; max-height: 90vh; overflow-y: auto; animation: sheetUp 0.5s ease backwards; transform: none; }
+#depositModal > div { border: 2px solid rgba(16,185,129,0.6); box-shadow: 0 0 45px rgba(16,185,129,0.35); }
+#withdrawModal > div { border: 2px solid rgba(239,68,68,0.6); box-shadow: 0 0 45px rgba(239,68,68,0.35); }
+#joinModal > div { border: 2px solid rgba(59,130,246,0.6); box-shadow: 0 0 45px rgba(59,130,246,0.35); }
+#depositModal input.input-error, #withdrawModal input.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+
+/* Profile stat boxes */
+.stat-box { min-width: 0; padding: 14px 6px; border-radius: 18px; text-align: center; border: 1px solid rgba(var(--c),0.45); background: linear-gradient(160deg, rgba(var(--c),0.22), rgba(13,13,18,0.95)); box-shadow: 0 0 18px rgba(var(--c),0.2); }
+.stat-box i { color: rgb(var(--c)); font-size: 1.25rem; }
+.stat-box .stat-value { color: rgb(var(--c)); font-size: 1.35rem; font-weight: 900; margin-top: 6px; overflow-wrap: anywhere; line-height: 1.2; }
+.stat-box .stat-label { color: #9ca3af; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+/* ===== Auto login popup ===== */
+#splash { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at 50% 45%, rgba(249,115,22,0.22), #030305 65%); transition: opacity 0.35s ease; }
+#splash.leaving { opacity: 0; pointer-events: none; }
+#splash > div { width: 100%; max-width: 280px; padding: 30px 20px; text-align: center; border-radius: 28px; border: 2px solid rgba(249,115,22,0.7); background: rgba(18,18,24,0.95); box-shadow: 0 0 50px rgba(249,115,22,0.45); animation: sheetUp 0.45s ease backwards; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+#splashIcon { position: relative; width: 88px; height: 88px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 2rem; color: #f97316; }
+#splashIcon::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 4px solid rgba(249,115,22,0.2); border-top-color: #f97316; border-bottom-color: #ef4444; animation: spin 0.8s linear infinite; }
+#splashTitle { font-size: 1.3rem; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+#splashText { font-size: 0.75rem; color: #9ca3af; margin-top: 6px; }
+#splash.done > div { border-color: #22c55e; box-shadow: 0 0 55px rgba(34,197,94,0.6); }
+#splash.done #splashIcon { background: #16a34a; box-shadow: 0 0 35px rgba(34,197,94,0.9); animation: popIn 0.4s ease; }
+#splash.done #splashIcon::before { border: 3px solid #22c55e; animation: ringWave 0.9s ease-out infinite; }
 </style>
 </head>
 <body class="pb-24">
 
 <div id="embers"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<!-- Auto Login Popup -->
+<div id="splash" class="hidden">
+    <div>
+        <div id="splashIcon"></div>
+        <p id="splashTitle"></p>
+        <p id="splashText"></p>
+    </div>
+</div>
 
 <!-- Banned Screen -->
 <div id="bannedScreen" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-4">
@@ -312,6 +363,10 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 
         <div id="leaderboardPage" class="hidden">
             <h2 class="text-lg font-bold mb-4 text-amber-400 flex items-center gap-2"><i class="fa-solid fa-ranking-star"></i> Leaderboard</h2>
+            <div class="glass-card p-3.5 rounded-2xl mb-4 text-center border border-amber-500/30">
+                <p class="text-sm font-black text-amber-400" id="lbMonth">Monthly Top Depositors</p>
+                <p class="text-[11px] text-gray-400 mt-1" id="lbReset">Resets on the 1st of every month</p>
+            </div>
             <div id="leaderboardList" class="space-y-3"></div>
         </div>
 
@@ -349,9 +404,9 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-3">
-                <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-emerald-400" id="totalPlayed">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Joined</p></div>
-                <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-amber-400" id="totalWon">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Won</p></div>
-                <div class="glass-card p-4 rounded-2xl text-center border border-white/5"><p class="text-xl font-black text-blue-400" id="totalEarned">0</p><p class="text-[10px] text-gray-400 uppercase mt-1">Earned</p></div>
+                <div class="stat-box" style="--c:16,185,129"><i class="fa-solid fa-gamepad"></i><p class="stat-value" id="totalPlayed">0</p><p class="stat-label">Joined</p></div>
+                <div class="stat-box" style="--c:245,158,11"><i class="fa-solid fa-trophy"></i><p class="stat-value" id="totalWon">0</p><p class="stat-label">Won</p></div>
+                <div class="stat-box" style="--c:59,130,246"><i class="fa-solid fa-coins"></i><p class="stat-value" id="totalEarned">PKR 0</p><p class="stat-label">Earned</p></div>
             </div>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
@@ -390,30 +445,32 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
 <div id="depositModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-arrow-down-to-bracket"></i> Deposit Money</h2>
+        <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"><i class="fa-solid fa-circle-info"></i> Minimum Deposit: PKR 50</p>
 <div class="space-y-3 mb-4">
             <div class="bg-black/50 p-3.5 rounded-xl border border-white/5"><p class="text-xs text-gray-400">Easypaisa</p><p class="font-bold text-white text-sm" id="epNumber">03116611590</p><p class="text-xs text-emerald-400" id="epName">Rabia Rasheed</p></div>
             <div class="bg-black/50 p-3.5 rounded-xl border border-white/5"><p class="text-xs text-gray-400">JazzCash</p><p class="font-bold text-white text-sm" id="jcNumber">03315280694</p><p class="text-xs text-emerald-400" id="jcName">Rabia Rasheed</p></div>
         </div>
         <div class="space-y-3 mb-5">
-            <input type="number" id="depositAmount" placeholder="Amount PKR" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm">
+            <input type="number" id="depositAmount" min="50" placeholder="Amount PKR (minimum 50)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm">
             <input type="text" id="depositTid" placeholder="Transaction ID (TID)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm">
             <select id="depositMethod" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-emerald-500 text-sm text-gray-300"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option></select>
         </div>
-        <div class="grid grid-cols-2 gap-3"><button onclick="closeDepositModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button onclick="submitDeposit()" class="bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Submit</button></div>
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeDepositModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="depositBtn" onclick="submitDeposit()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Submit</button></div>
     </div>
 </div>
 
 <div id="withdrawModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-red-400 flex items-center gap-2"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Money</h2>
+        <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400"><i class="fa-solid fa-circle-info"></i> Minimum Withdrawal: PKR 100</p>
         <p class="text-xs text-gray-400 mb-4 bg-white/5 p-3 rounded-xl border border-white/5">Available Balance: <span class="text-amber-400 font-bold" id="withdrawBalance">PKR 0</span></p>
         <div class="space-y-3 mb-5">
-            <input type="number" id="withdrawAmount" placeholder="Amount PKR" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm">
+            <input type="number" id="withdrawAmount" min="100" placeholder="Amount PKR (minimum 100)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm">
             <select id="withdrawMethod" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm text-gray-300"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option></select>
             <input type="text" id="withdrawAccount" placeholder="Account Number" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm">
             <input type="text" id="withdrawName" placeholder="Account Holder Name" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-red-500 text-sm">
         </div>
-        <div class="grid grid-cols-2 gap-3"><button onclick="closeWithdrawModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button onclick="submitWithdraw()" class="bg-red-600 hover:bg-red-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-red-600/30">Withdraw</button></div>
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeWithdrawModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="withdrawBtn" onclick="submitWithdraw()" class="auth-btn bg-red-600 hover:bg-red-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-red-600/30">Withdraw</button></div>
     </div>
 </div>
 
@@ -435,7 +492,8 @@ label[for="photoInput"] > span { animation: ringOut 1.5s ease-out infinite; }
         <div id="popupIcon" class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center"></div>
         <h3 id="popupTitle" class="text-lg font-black text-white mb-2"></h3>
         <p id="popupText" class="text-sm text-gray-400 mb-5 break-words"></p>
-        <button onclick="closePopup()" class="w-full bg-gradient-to-r from-red-600 to-orange-600 p-3 rounded-xl font-bold text-sm">OK</button>
+        <button id="popupOk" onclick="closePopup()" class="w-full p-3 rounded-xl font-bold text-sm">OK</button>
+        <div id="popupBar"></div>
     </div>
 </div>
 
@@ -454,22 +512,72 @@ const auth = firebase.auth();
 const db = firebase.database();
 let currentUser = null;
 let selectedTid = null;
+const MIN_DEPOSIT = 50;
+const MIN_WITHDRAW = 100;
 
 // Holds the dashboard until the tick animation ends
 let authGate = Promise.resolve();
+let manualAuth = false; // true when the user pressed Login or Signup
+let splashTimer = null;
+
+// Small saved values that make auto login feel instant
+function remember(key, value){
+    try {
+        if(value === undefined) return localStorage.getItem(key);
+        if(value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    } catch(e) {}
+    return null;
+}
+
+function showSplash(done){
+    const splash = document.getElementById('splash');
+    const name = remember('dt_name');
+    clearTimeout(splashTimer);
+    splash.classList.remove('hidden', 'leaving');
+    splash.classList.toggle('done', done);
+    document.getElementById('splashIcon').innerHTML = done ? markSvg('M10 21 L17 28 L30 13') : '<i class="fa-solid fa-gamepad"></i>';
+    document.getElementById('splashTitle').innerText = name ? 'Welcome back, ' + name + '!' : 'Welcome back!';
+    document.getElementById('splashText').innerText = done ? 'You are logged in' : 'Logging you in...';
+}
+
+function hideSplash(delay = 0){
+    const splash = document.getElementById('splash');
+    clearTimeout(splashTimer);
+    splashTimer = setTimeout(()=>{
+        splash.classList.add('leaving');
+        splashTimer = setTimeout(()=> splash.classList.add('hidden'), 350);
+    }, delay);
+}
+
+// Show the popup right away if this phone was logged in before
+if(remember('dt_logged')){
+    showSplash(false);
+    splashTimer = setTimeout(hideSplash, 6000); // never stay stuck on a slow network
+}
 
 auth.onAuthStateChanged((user) => {
     if(user){
+        const auto = !manualAuth;
         // User data loads while the tick animation plays (fast login)
         const userData = db.ref('users/'+user.uid).once('value').then(snap=>snap.val()).catch(()=>null);
-        Promise.all([userData, authGate]).then(([u])=>{
+        // Auto login waits 0.8 seconds at most; the live listener still checks for bans
+        const ready = auto ? Promise.race([userData, wait(800).then(()=>null)]) : userData;
+        Promise.all([ready, authGate]).then(([u])=>{
             if(!auth.currentUser) return;
             currentUser = user;
+            manualAuth = false;
+            remember('dt_logged', '1');
             resetAuthForm();
-            if(isBanned(u)) return showBanned(u);
+            if(isBanned(u)){ hideSplash(); return showBanned(u); }
             document.getElementById('authScreen').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
             document.getElementById('bannedScreen').classList.add('hidden');
+            if(auto){
+                if(u && u.username) remember('dt_name', u.username);
+                showSplash(true);
+                confettiBurst();
+                hideSplash(900);
+            }
             loadUserData();
             watchTournaments();
             loadTransactions();
@@ -478,6 +586,9 @@ auth.onAuthStateChanged((user) => {
     } else {
         if(currentUser) stopListeners();
         currentUser = null;
+        remember('dt_logged', null);
+        remember('dt_name', null);
+        hideSplash();
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('bannedScreen').classList.add('hidden');
@@ -510,11 +621,20 @@ function showPopup(text, type = 'info', title){
     document.getElementById('popupText').innerText = text;
     const popup = document.getElementById('popup');
     popup.classList.toggle('popup-error', type === 'error');
+    popup.dataset.type = type;
+    popup.classList.add('hidden');
+    void popup.offsetWidth; // restart the animations
     popup.classList.remove('hidden');
-    if(type === 'success') confettiBurst();
+    clearTimeout(popupTimer);
+    if(type === 'success'){
+        confettiBurst();
+        popupTimer = setTimeout(closePopup, 3500);
+    }
 }
+let popupTimer = null;
 let reloadOnClose = false;
 function closePopup(){
+    clearTimeout(popupTimer);
     document.getElementById('popup').classList.add('hidden');
     if(reloadOnClose) location.reload();
 }
@@ -610,6 +730,7 @@ function runAuth(btn, action){
     const card = document.querySelector('#authScreen > div');
     let openGate;
     authGate = new Promise(r=> openGate = r);
+    manualAuth = true;
     setAuthButton(btn, 'loading');
     // No reply within 15 seconds means a network problem
     const timeout = wait(15000).then(()=> Promise.reject({code: 'auth/network-request-failed'}));
@@ -695,7 +816,8 @@ function loadUserData(){
         const u = snap.val();
         if(u){
             myData = u;
-            if(isBanned(u)) return showBanned(u);
+            if(isBanned(u)){ hideSplash(); return showBanned(u); }
+            if(u.username) remember('dt_name', u.username);
             const money = v => 'PKR ' + v.toFixed(2);
             countTo('walletBalance', parseFloat(u.wallet_balance) || 0, money);
             countTo('walletBig', parseFloat(u.wallet_balance) || 0, money);
@@ -904,7 +1026,7 @@ function watchTournaments(){
     }, err=> showPopup('Could not load tournaments: '+err.message, 'error'));
     // Shows the Room ID automatically when it is time
     clearInterval(roomTimer);
-    roomTimer = setInterval(renderTournaments, 10000);
+    roomTimer = setInterval(()=>{ renderTournaments(); renderLeaderboard(); }, 10000);
 }
 
 function stopListeners(){
@@ -918,6 +1040,7 @@ function stopListeners(){
     allTournaments = {};
     myData = {};
     allUsers = null;
+    allDeposits = null;
 }
 
 // Update only when data changes, otherwise animations keep replaying
@@ -974,11 +1097,22 @@ function updateJoinedCount(){
 // Work out from the tournament record whether the user won and how much
 function tournamentResult(uid, t){
     const p = t && t.participants && t.participants[uid];
-    if(!p || !(String(t.status).toLowerCase() === 'completed' || t.prizes_distributed)) return null;
-    const rank = parseInt(p.rank || p.position, 10);
-    const won = rank === 1 || p.is_winner === true || p.winner === true ||
-        [t.winner_id, t.winner_uid, t.winner].includes(uid) || !!(t.winners && t.winners[uid]);
-    let amount = Number(p.winnings || p.prize_won || p.won_amount || p.prize || p.reward || p.earned) || 0;
+    const status = String((t && t.status) || '').toLowerCase();
+    if(!p || !(['completed','complete','finished','ended'].includes(status) || t.prizes_distributed)) return null;
+
+    let rank = parseInt(p.rank || p.position || p.placement || p.winning_position, 10);
+    // The admin may store winners as a list: { pos_1: uid } or { 1: { uid } }
+    let listed = false;
+    Object.entries(t.winners || {}).forEach(([key, w])=>{
+        const id = typeof w === 'string' ? w : w && (w.uid || w.user_id);
+        if(id !== uid && !(key === uid && w)) return;
+        listed = true;
+        const pos = parseInt((w && (w.rank || w.position)) || String(key).replace('pos_', ''), 10);
+        if(!rank && pos > 0 && pos < 1000) rank = pos;
+    });
+    const won = rank === 1 || listed || p.is_winner === true || p.winner === true ||
+        [t.winner_id, t.winner_uid, t.winner].includes(uid);
+    let amount = Number(p.winnings || p.winning_amount || p.prize_won || p.won_amount || p.prize_amount || p.prize || p.reward_amount || p.reward || p.earned) || 0;
     if(!amount){
         if(t.reward_type === 'perkill') amount = (Number(p.kills) || 0) * (Number(t.per_kill_amount) || 0);
         else if(rank && t.custom_positions) amount = Number(t.custom_positions['pos_' + rank]) || 0;
@@ -1010,7 +1144,7 @@ function updateWinStats(){
     const won = Math.max(list.filter(r=>r.won).length, Number(myData.total_won) || 0);
     const earned = Math.max(list.reduce((sum, r)=> sum + (Number(r.amount) || 0), 0), Number(myData.total_earned) || 0);
     countTo('totalWon', won);
-    countTo('totalEarned', earned);
+    countTo('totalEarned', earned, v => 'PKR ' + Math.round(v));
     if(Object.keys(updates).length){
         db.ref('users/'+uid).update(updates).catch(e=>console.error('Result save error:', e));
     }
@@ -1205,65 +1339,95 @@ function confirmJoin(){
 function showDepositModal(){ document.getElementById('depositModal').classList.remove('hidden'); }
 function closeDepositModal(){ document.getElementById('depositModal').classList.add('hidden'); }
 
+// Spinner, then tick on success or cross on failure
+async function submitWithTick(btn, label, action, closeModal, successText){
+    setAuthButton(btn, 'loading');
+    let slow = false;
+    try {
+        const timeout = wait(15000).then(()=>{ slow = true; throw new Error('slow'); });
+        await Promise.race([action(), timeout]);
+        setAuthButton(btn, 'ok');
+        await wait(900);
+        closeModal();
+        showPopup(successText, 'success');
+    } catch(e) {
+        setAuthButton(btn, 'fail');
+        await wait(700);
+        showPopup(slow ? 'The connection is slow. Check Transaction History before trying again.' : e.message, 'error');
+    }
+    resetAuthButton(btn, label);
+}
+
 function submitDeposit(){
+    const btn = document.getElementById('depositBtn');
+    if(btn.classList.contains('auth-state')) return;
     const amount = parseFloat(document.getElementById('depositAmount').value);
     const tid = document.getElementById('depositTid').value.trim();
     const method = document.getElementById('depositMethod').value;
 
-    if(isNaN(amount) || amount <= 0 || !tid) return showPopup('Please fill in all deposit fields correctly');
+    const bad = [];
+    if(!(amount > 0)) bad.push('depositAmount');
+    if(!tid) bad.push('depositTid');
+    if(bad.length) return invalidInput(btn, 'Submit', bad, 'Please fill in all deposit fields correctly');
+    if(amount < MIN_DEPOSIT) return invalidInput(btn, 'Submit', ['depositAmount'], 'Minimum deposit is PKR ' + MIN_DEPOSIT);
 
-    db.ref('deposits').push({
+    submitWithTick(btn, 'Submit', ()=> db.ref('deposits').push({
         user_id: currentUser.uid,
         amount: amount,
         transaction_id: tid,
         payment_method: method,
         status: 'pending',
         created_at: Date.now()
-    }).then(()=>{
-        showPopup('Deposit request sent! The admin will verify it soon.', 'success');
+    }), ()=>{
         closeDepositModal();
         document.getElementById('depositAmount').value = '';
         document.getElementById('depositTid').value = '';
-    });
+    }, 'Deposit request sent! The admin will verify it soon.');
 }
 
 function showWithdrawModal(){ document.getElementById('withdrawModal').classList.remove('hidden'); }
 function closeWithdrawModal(){ document.getElementById('withdrawModal').classList.add('hidden'); }
 
 function submitWithdraw(){
+    const btn = document.getElementById('withdrawBtn');
+    if(btn.classList.contains('auth-state')) return;
     const amount = parseFloat(document.getElementById('withdrawAmount').value);
     const method = document.getElementById('withdrawMethod').value;
     const account = document.getElementById('withdrawAccount').value.trim();
     const name = document.getElementById('withdrawName').value.trim();
 
-    if(isNaN(amount) || amount <= 0 || !account || !name) return showPopup('Please fill in all withdrawal fields correctly');
+    const bad = [];
+    if(!(amount > 0)) bad.push('withdrawAmount');
+    if(!account) bad.push('withdrawAccount');
+    if(!name) bad.push('withdrawName');
+    if(bad.length) return invalidInput(btn, 'Withdraw', bad, 'Please fill in all withdrawal fields correctly');
+    if(amount < MIN_WITHDRAW) return invalidInput(btn, 'Withdraw', ['withdrawAmount'], 'Minimum withdrawal is PKR ' + MIN_WITHDRAW);
 
-    db.ref('users/'+currentUser.uid).once('value').then(snap=>{
-        const u = snap.val();
-        const balance = parseFloat(u.wallet_balance || 0);
+    submitWithTick(btn, 'Withdraw', async ()=>{
+        const snap = await db.ref('users/'+currentUser.uid).once('value');
+        const balance = parseFloat((snap.val() || {}).wallet_balance || 0);
+        if(balance < amount) throw new Error('Insufficient balance!');
 
-        if(balance < amount) return showPopup('Insufficient balance!', 'error');
-
-        const newBalance = balance - amount;
-
-        db.ref('users/'+currentUser.uid).update({wallet_balance: newBalance}).then(()=>{
-            return db.ref('withdraws').push({
-                user_id: currentUser.uid,
-                amount: amount,
-                payment_method: method,
-                account_number: account,
-                account_name: name,
-                status: 'pending',
-                created_at: Date.now()
-            });
-        }).then(()=>{
-            showPopup('Withdrawal request sent!', 'success');
-            closeWithdrawModal();
-            document.getElementById('withdrawAmount').value = '';
-            document.getElementById('withdrawAccount').value = '';
-            document.getElementById('withdrawName').value = '';
-        });
-    });
+        // Balance and request are saved together, so one cannot happen without the other
+        const key = db.ref('withdraws').push().key;
+        const updates = {};
+        updates['users/'+currentUser.uid+'/wallet_balance'] = balance - amount;
+        updates['withdraws/'+key] = {
+            user_id: currentUser.uid,
+            amount: amount,
+            payment_method: method,
+            account_number: account,
+            account_name: name,
+            status: 'pending',
+            created_at: Date.now()
+        };
+        await db.ref().update(updates);
+    }, ()=>{
+        closeWithdrawModal();
+        document.getElementById('withdrawAmount').value = '';
+        document.getElementById('withdrawAccount').value = '';
+        document.getElementById('withdrawName').value = '';
+    }, 'Withdrawal request sent!');
 }
 
 function escapeHtml(value){
@@ -1326,52 +1490,88 @@ function loadTransactions(){
     listen('withdraws', 'withdraw', list => withdraws = list);
 }
 
-// Top 10 players with the highest balance
+// Monthly leaderboard: top 10 by approved deposits, starts fresh on the 1st
 let allUsers = null;
+let allDeposits = null;
+let lbUsersListener = null;
+let lbDepositsListener = null;
+
+// Month in Pakistan time, for example "2026-11"
+function monthKey(ms){
+    if(!(ms > 0 && ms < 8e15)) return '';
+    return new Date(ms + 5 * 3600000).toISOString().slice(0, 7);
+}
 
 function loadLeaderboard(){
-    db.ref('users').off();
-    db.ref('users').on('value', snap=>{
+    if(lbUsersListener) db.ref('users').off('value', lbUsersListener);
+    if(lbDepositsListener) db.ref('deposits').off('value', lbDepositsListener);
+    if(!allUsers || !allDeposits) setList('leaderboardList', '<p class="text-center text-gray-500 text-xs py-3">Loading...</p>');
+
+    const failed = err=>{
+        console.error('Leaderboard error:', err);
+        allUsers = allDeposits = null;
+        setList('leaderboardList', '<div class="glass-card p-5 rounded-2xl text-center"><p class="text-red-400 text-xs mb-3">Could not load the leaderboard</p><button onclick="loadLeaderboard()" class="bg-red-600 px-5 py-2 rounded-xl text-xs font-bold">Try Again</button></div>');
+    };
+    lbUsersListener = db.ref('users').on('value', snap=>{
         allUsers = snap.val() || {};
         renderLeaderboard();
-    }, err=>{
-        console.error('Leaderboard error:', err);
-        setList('leaderboardList', '<p class="text-center text-red-400 text-xs">Could not load the leaderboard</p>');
-    });
+    }, failed);
+    lbDepositsListener = db.ref('deposits').on('value', snap=>{
+        allDeposits = snap.val() || {};
+        renderLeaderboard();
+    }, failed);
+}
+
+function showLeaderboardMonth(){
+    const now = new Date(Date.now() + 5 * 3600000);
+    const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+    const days = Math.ceil((next - now.getTime()) / 86400000);
+    const format = (date, options) => new Date(date).toLocaleDateString('en-GB', {...options, timeZone: 'UTC'});
+    document.getElementById('lbMonth').innerText = 'Top Depositors - ' + format(now, {month: 'long', year: 'numeric'});
+    document.getElementById('lbReset').innerText = 'Resets on ' + format(next, {day: 'numeric', month: 'long'}) + ' (' + days + (days === 1 ? ' day' : ' days') + ' left)';
 }
 
 function renderLeaderboard(){
-        if(!allUsers) return;
-        const users = [];
-        Object.keys(allUsers).forEach(uid=>{
-            const u = allUsers[uid];
-            if(isBanned(u)) return; // banned accounts are hidden
-            const balance = parseFloat(u.wallet_balance) || 0;
-            if(balance > 0) users.push({...u, balance: balance});
-        });
-        users.sort((a,b)=>b.balance - a.balance);
+    showLeaderboardMonth();
+    if(!allUsers || !allDeposits) return;
+    const month = monthKey(Date.now());
+    const totals = {};
+    Object.values(allDeposits).forEach(d=>{
+        if(!d || !d.user_id || getStatusInfo(d.status).label !== 'Approved') return;
+        if(monthKey(parseTime(d.approved_at || d.created_at)) !== month) return;
+        const amount = Number(d.amount);
+        if(amount > 0) totals[d.user_id] = (totals[d.user_id] || 0) + amount;
+    });
 
-        let html = '';
-        users.slice(0, 10).forEach((u, index)=>{
-            const rank = index + 1;
-            const medal = ['👑', '🥈', '🥉'][index];
-            const name = escapeHtml(u.username || u.game_username || 'Player');
-            const photo = isSafePhoto(u.photo)
-                ? `<img src="${u.photo}" alt="" class="w-full h-full object-cover">`
-                : `<i class="fa-solid fa-user text-sm text-gray-400"></i>`;
-            html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${medal ? 'lb-top lb-' + rank : ''}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="lb-rank w-8 h-8 shrink-0 flex items-center justify-center font-black ${medal ? 'text-2xl' : 'text-xs rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400'}">${medal || '#' + rank}</span>
-                    <div class="lb-photo w-11 h-11 shrink-0 rounded-full overflow-hidden bg-black/60 border-2 border-white/10 flex items-center justify-center">${photo}</div>
-                    <p class="font-bold text-sm text-white truncate">${name}</p>
-                </div>
-                <div class="text-right shrink-0">
-                    <p class="font-black text-amber-400 text-sm">PKR ${u.balance.toFixed(0)}</p>
-                    <p class="text-[10px] text-gray-400">Balance</p>
-                </div>
-            </div>`;
-        });
-        setList('leaderboardList', html || '<p class="text-center text-gray-500 text-xs">No leaderboard data</p>');
+    const users = [];
+    Object.keys(totals).forEach(uid=>{
+        const u = allUsers[uid];
+        if(!u || isBanned(u)) return; // deleted and banned accounts are hidden
+        users.push({...u, total: totals[uid]});
+    });
+    users.sort((a,b)=>b.total - a.total);
+
+    let html = '';
+    users.slice(0, 10).forEach((u, index)=>{
+        const rank = index + 1;
+        const medal = ['👑', '🥈', '🥉'][index];
+        const name = escapeHtml(u.username || u.game_username || 'Player');
+        const photo = isSafePhoto(u.photo)
+            ? `<img src="${u.photo}" alt="" class="w-full h-full object-cover">`
+            : `<i class="fa-solid fa-user text-sm text-gray-400"></i>`;
+        html += `<div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${medal ? 'lb-top lb-' + rank : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="lb-rank w-8 h-8 shrink-0 flex items-center justify-center font-black ${medal ? 'text-2xl' : 'text-xs rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400'}">${medal || '#' + rank}</span>
+                <div class="lb-photo w-11 h-11 shrink-0 rounded-full overflow-hidden bg-black/60 border-2 border-white/10 flex items-center justify-center">${photo}</div>
+                <p class="font-bold text-sm text-white truncate">${name}</p>
+            </div>
+            <div class="text-right shrink-0">
+                <p class="font-black text-amber-400 text-sm">PKR ${u.total.toFixed(0)}</p>
+                <p class="text-[10px] text-gray-400">Deposited</p>
+            </div>
+        </div>`;
+    });
+    setList('leaderboardList', html || '<p class="text-center text-gray-500 glass-card p-6 rounded-2xl text-xs">No approved deposits yet this month. Be the first!</p>');
 }
 </script>
 </body>
