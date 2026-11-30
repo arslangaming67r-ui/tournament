@@ -358,6 +358,21 @@ body { padding-bottom: 110px !important; }
 .receipt-box { display: block; padding: 14px; text-align: center; border-radius: 14px; cursor: pointer; border: 2px dashed rgba(16,185,129,0.6); background: rgba(16,185,129,0.08); color: #34d399; font-size: 14px; font-weight: 800; }
 .receipt-box img { max-height: 180px; max-width: 100%; margin: 10px auto 0; border-radius: 10px; animation: popIn 0.4s ease; }
 .receipt-box.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+
+/* ===== Password reset ===== */
+.reset-btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; border-radius: 20px; border: 1px solid rgba(249,115,22,0.55); background: linear-gradient(120deg, rgba(220,38,38,0.3), rgba(234,88,12,0.25)); box-shadow: 0 0 18px rgba(249,115,22,0.25); }
+.reset-btn > i:first-child { font-size: 1.3rem; color: #fbbf24; }
+.reset-btn span { flex: 1; } .reset-btn b { display: block; font-size: 14px; color: #fff; } .reset-btn small { font-size: 11px; color: #fdba74; }
+.pass-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); animation: fadeIn 0.25s ease backwards; }
+.pass-modal > div { width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; padding: 22px; border-radius: 26px; border: 2px solid rgba(249,115,22,0.6); box-shadow: 0 0 45px rgba(249,115,22,0.35); animation: sheetUp 0.5s ease backwards; }
+.pass-modal > div:hover { transform: none; }
+.pass-modal h2 { text-align: center; font-size: 1.3rem; font-weight: 900; color: #fb923c; margin-bottom: 6px; }
+.pass-modal p { text-align: center; font-size: 12px; color: #9ca3af; margin-bottom: 16px; }
+.pass-modal input:not([type="checkbox"]) { margin-bottom: 12px; }
+.pass-modal input.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+.pass-icon { width: 66px; height: 66px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: linear-gradient(135deg, #dc2626, #ea580c); animation: pulseGlow 1.8s ease-in-out infinite; }
+.show-pass { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; color: #9ca3af; }
+.forgot-link { width: 100%; margin-top: 14px; font-size: 12px; font-weight: 700; color: #60a5fa; }
 </style>
 </head>
 <body class="pb-24">
@@ -405,6 +420,7 @@ body { padding-bottom: 110px !important; }
                 <input type="password" id="loginPass" placeholder="Password" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
             </div>
             <button id="loginBtn" onclick="login()" class="auth-btn w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 p-3.5 rounded-xl font-bold mb-4 shadow-lg shadow-blue-600/30 transition text-sm">Login</button>
+            <p class="text-center text-xs mb-3"><a href="javascript:void(0)" onclick="openForgot()" class="text-blue-400 font-semibold hover:underline"><i class="fa-solid fa-key"></i> Forgot Password?</a></p>
             <p class="text-center text-xs text-gray-400">Don't have an account? <a href="javascript:void(0)" onclick="toggleAuth()" class="text-orange-400 font-semibold hover:underline">Signup</a></p>
         </div>
 
@@ -507,6 +523,7 @@ body { padding-bottom: 110px !important; }
         </div>
 
         <div id="profilePage" class="hidden space-y-5">
+            <button onclick="openChangePassword()" class="reset-btn"><i class="fa-solid fa-key"></i><span><b>Reset Password</b><small>Change your account password</small></span><i class="fa-solid fa-chevron-right"></i></button>
             <div class="glass-card p-6 rounded-3xl text-center border border-white/10">
                 <label for="photoInput" class="relative block w-24 h-24 mx-auto mb-2 cursor-pointer">
                     <div class="w-24 h-24 bg-gradient-to-br from-red-500 to-orange-600 rounded-full overflow-hidden flex items-center justify-center shadow-lg shadow-red-500/20 border-2 border-orange-400" id="avatarCircle">
@@ -584,6 +601,30 @@ body { padding-bottom: 110px !important; }
 </div>
 
 <!-- Modals -->
+<div id="forgotModal" class="pass-modal hidden">
+    <div class="glass-card">
+        <div class="pass-icon"><i class="fa-solid fa-envelope-circle-check"></i></div>
+        <h2>Forgot Password</h2>
+        <p>Enter your account email. We will send you a link to set a new password. Check your Inbox and Spam folder.</p>
+        <input type="email" id="forgotEmail" placeholder="Email Address" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeForgot()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="forgotBtn" onclick="submitForgot()" class="auth-btn bg-orange-600 hover:bg-orange-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-orange-600/30">Send Link</button></div>
+    </div>
+</div>
+
+<div id="passModal" class="pass-modal hidden">
+    <div class="glass-card">
+        <div class="pass-icon"><i class="fa-solid fa-lock"></i></div>
+        <h2>Reset Password</h2>
+        <p>Enter your current password, then choose a new one.</p>
+        <input type="password" id="oldPass" placeholder="Current Password" autocomplete="current-password" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+        <input type="password" id="newPass" placeholder="New Password (min 6 chars)" autocomplete="new-password" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+        <input type="password" id="confirmPass" placeholder="Confirm New Password" autocomplete="new-password" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+        <label class="show-pass"><input type="checkbox" id="showPass" onchange="togglePasswords(this.checked)"> Show passwords</label>
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeChangePassword()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="passBtn" onclick="submitNewPassword()" class="auth-btn bg-orange-600 hover:bg-orange-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-orange-600/30">Save</button></div>
+        <button onclick="emailResetLink()" class="forgot-link">Forgot current password? Email me a reset link</button>
+    </div>
+</div>
+
 <div id="depositModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-arrow-down-to-bracket"></i> Deposit Money</h2>
@@ -1242,6 +1283,7 @@ function watchTournaments(){
 function stopListeners(){
     stopChat();
     resetReceipt();
+    closeChangePassword();
     clearInterval(roomTimer);
     clearInterval(dayTimer);
     shownDay = '';
@@ -1799,6 +1841,93 @@ function sendMessage(){
     });
 }
 document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') sendMessage(); });
+
+// ---------- Password reset ----------
+let lastResetAt = 0;
+const validEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+function passwordError(e){
+    const messages = {
+        'auth/wrong-password': 'The current password is wrong',
+        'auth/invalid-credential': 'The current password is wrong',
+        'auth/invalid-login-credentials': 'The current password is wrong',
+        'auth/weak-password': 'The new password is too weak. Use at least 6 characters.',
+        'auth/too-many-requests': 'Too many attempts. Please wait a while and try again.',
+        'auth/network-request-failed': 'No internet connection. Please try again.',
+        'auth/user-not-found': 'No account was found with this email',
+        'auth/invalid-email': 'This email address is not valid'
+    };
+    return new Error(messages[e.code] || e.message);
+}
+
+// Firebase emails a secure link where the user sets a new password
+async function sendResetLink(email){
+    const left = Math.ceil((lastResetAt + 60000 - Date.now()) / 1000);
+    if(left > 0) throw new Error('Please wait ' + left + ' seconds before asking for another email');
+    try { await auth.sendPasswordResetEmail(email); }
+    catch(e){ throw passwordError(e); }
+    lastResetAt = Date.now();
+}
+
+function openForgot(){
+    document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value.trim();
+    document.getElementById('forgotModal').classList.remove('hidden');
+}
+function closeForgot(){ document.getElementById('forgotModal').classList.add('hidden'); }
+
+function submitForgot(){
+    const btn = document.getElementById('forgotBtn');
+    if(btn.classList.contains('auth-state')) return;
+    const email = document.getElementById('forgotEmail').value.trim();
+    if(!validEmail(email)) return invalidInput(btn, 'Send Link', ['forgotEmail'], 'Enter a valid email address');
+    submitWithTick(btn, 'Send Link', ()=> sendResetLink(email), closeForgot, 'If an account uses this email, a reset link has been sent. Check your Inbox and Spam folder.');
+}
+
+function openChangePassword(){ document.getElementById('passModal').classList.remove('hidden'); }
+function closeChangePassword(){
+    document.getElementById('passModal').classList.add('hidden');
+    ['oldPass','newPass','confirmPass'].forEach(id=>{
+        const input = document.getElementById(id);
+        input.value = '';
+        input.classList.remove('input-error');
+    });
+    document.getElementById('showPass').checked = false;
+    togglePasswords(false);
+}
+function togglePasswords(show){
+    ['oldPass','newPass','confirmPass'].forEach(id=> document.getElementById(id).type = show ? 'text' : 'password');
+}
+
+function submitNewPassword(){
+    const btn = document.getElementById('passBtn');
+    if(btn.classList.contains('auth-state') || !currentUser) return;
+    const value = id => document.getElementById(id).value;
+    const oldPass = value('oldPass'), newPass = value('newPass'), confirmPass = value('confirmPass');
+
+    const empty = ['oldPass','newPass','confirmPass'].filter(id=> !value(id));
+    if(empty.length) return invalidInput(btn, 'Save', empty, 'Please fill in all password fields');
+    if(newPass.length < 6) return invalidInput(btn, 'Save', ['newPass'], 'New password must be at least 6 characters');
+    if(newPass !== confirmPass) return invalidInput(btn, 'Save', ['confirmPass'], 'The new passwords do not match');
+    if(newPass === oldPass) return invalidInput(btn, 'Save', ['newPass'], 'Choose a password different from the current one');
+
+    submitWithTick(btn, 'Save', async ()=>{
+        const user = auth.currentUser;
+        try {
+            // Confirm the current password before changing it
+            await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, oldPass));
+            await user.updatePassword(newPass);
+        } catch(e){ throw passwordError(e); }
+    }, closeChangePassword, 'Your password has been changed!');
+}
+
+async function emailResetLink(){
+    if(!currentUser) return;
+    try {
+        await sendResetLink(currentUser.email);
+        closeChangePassword();
+        showPopup('A reset link was sent to ' + currentUser.email + '. Check your Inbox and Spam folder.', 'success');
+    } catch(e){ showPopup(e.message, 'error'); }
+}
 
 function escapeHtml(value){
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
