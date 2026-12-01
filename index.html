@@ -75,10 +75,8 @@ body {
 #mainApp { animation: fadeIn 0.5s ease backwards; }
 header { animation: slideDown 0.6s ease backwards; }
 #mainApp > div.fixed { animation: slideUp 0.6s ease backwards; }
-#authScreen > div { animation: popIn 0.7s ease backwards; }
 main > div { animation: fadeUp 0.5s ease backwards; }
 main h2 { animation: slideLeft 0.5s ease backwards; }
-#loginDiv, #signupDiv { animation: slideLeft 0.4s ease backwards; }
 
 /* Cards appear one after another */
 #tournamentList > *, #myTournamentList > * { animation: fadeUp 0.6s ease backwards; }
@@ -161,10 +159,6 @@ button.auth-fail { background: #dc2626 !important; box-shadow: 0 0 30px rgba(239
 #authScreen > div.card-ok { border-color: #22c55e; box-shadow: 0 0 45px rgba(34,197,94,0.55); }
 #authScreen > div.card-fail { border-color: #ef4444; box-shadow: 0 0 45px rgba(239,68,68,0.55); }
 #authScreen input.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
-#loginDiv input, #signupDiv input { animation: fadeUp 0.4s ease backwards; }
-#loginDiv input:nth-child(2), #signupDiv input:nth-child(2) { animation-delay: 0.07s; }
-#signupDiv input:nth-child(3) { animation-delay: 0.14s; }
-#signupDiv input:nth-child(4) { animation-delay: 0.21s; }
 
 /* Button tap ripple, confetti and flying embers */
 @keyframes ripple { from { transform: scale(0); opacity: 0.5; } to { transform: scale(7); opacity: 0; } }
@@ -373,6 +367,111 @@ body { padding-bottom: 110px !important; }
 .pass-icon { width: 66px; height: 66px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: linear-gradient(135deg, #dc2626, #ea580c); animation: pulseGlow 1.8s ease-in-out infinite; }
 .show-pass { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; color: #9ca3af; }
 .forgot-link { width: 100%; margin-top: 14px; font-size: 12px; font-weight: 700; color: #60a5fa; }
+
+/* ===== Deposit and withdraw tutorial ===== */
+.tutorial { --c: 16,185,129; margin-bottom: 16px; }
+#withdrawTutorial { --c: 239,68,68; }
+.tut-open { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 800; color: #fff; border: 1px solid rgba(var(--c),0.7); background: rgba(var(--c),0.2); box-shadow: 0 0 14px rgba(var(--c),0.3); }
+.tut-open i:first-child { font-size: 1.2rem; animation: beat 1.4s ease-in-out infinite; }
+.tut-card { margin-top: 10px; padding: 16px; text-align: center; border-radius: 18px; border: 1px solid rgba(var(--c),0.5); background: linear-gradient(160deg, rgba(var(--c),0.18), rgba(0,0,0,0.5)); }
+.tut-step { animation: slideLeft 0.35s ease backwards; }
+.tut-icon { width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: rgb(var(--c)); box-shadow: 0 0 22px rgba(var(--c),0.8); animation: popIn 0.45s ease; }
+.tut-step small { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: rgb(var(--c)); }
+.tut-step h3 { font-size: 15px; font-weight: 900; color: #fff; margin: 3px 0 5px; }
+.tut-step p { font-size: 12px; line-height: 1.5; color: #d1d5db; }
+.tut-dots { display: flex; justify-content: center; gap: 6px; margin: 14px 0 12px; }
+.tut-dots button { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.25); }
+.tut-dots button.on { width: 24px; background: rgb(var(--c)); }
+.tut-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tut-nav button { padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.08); }
+.tut-nav button:last-child { background: rgb(var(--c)); }
+.tut-nav button:disabled { opacity: 0.35; pointer-events: none; }
+
+/* ===== Login and signup entrance ===== */
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-120%); } 75% { transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fromRight { from { opacity: 0; transform: translateX(120%); } 75% { transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fromTop { from { opacity: 0; transform: translateY(-140px); } 60% { opacity: 1; transform: translateY(12px); } 80% { transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fromBottom { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fromSmall { from { opacity: 0; transform: scale(0.1); } 70% { opacity: 1; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+#authScreen > div { overflow: hidden; }
+/* Card: small to original size */
+#authScreen.intro > div:not(.card-ok):not(.card-fail) { animation: fromSmall 0.6s ease backwards; }
+/* Logo: top to bottom, title: small to original, subtitle: left to right */
+#authScreen.intro .text-center > div:first-child { animation: fromTop 0.8s ease 0.25s backwards; }
+#authScreen.intro h1 { animation: fromSmall 0.7s ease 0.45s backwards, gradientMove 2s linear infinite alternate, glow 2.5s ease-in-out infinite; }
+#authScreen.intro h1 + p { animation: fromLeft 0.7s ease 0.6s backwards; }
+/* Fields: left and right, button: small to original, links: bottom to top */
+#authScreen.intro input:not(.input-error) { animation: fromLeft 0.6s ease 0.65s backwards; }
+#authScreen.intro input:nth-child(even):not(.input-error) { animation: fromRight 0.6s ease 0.78s backwards; }
+#authScreen.intro input:nth-child(3):not(.input-error) { animation-delay: 0.9s; }
+#authScreen.intro input:nth-child(4):not(.input-error) { animation-delay: 1.02s; }
+#authScreen.intro .auth-btn:not(.auth-state) { animation: fromSmall 0.6s ease 1s backwards; }
+#authScreen.intro #loginDiv > p, #authScreen.intro #signupDiv > p { animation: fromBottom 0.5s ease 1.15s backwards; }
+/* Switching between Login and Signup: only the form moves */
+#authScreen.switching input:not(.input-error) { animation: fromLeft 0.5s ease backwards; }
+#authScreen.switching input:nth-child(even):not(.input-error) { animation: fromRight 0.5s ease 0.1s backwards; }
+#authScreen.switching input:nth-child(3):not(.input-error) { animation-delay: 0.2s; }
+#authScreen.switching input:nth-child(4):not(.input-error) { animation-delay: 0.3s; }
+#authScreen.switching .auth-btn:not(.auth-state) { animation: fromSmall 0.5s ease 0.35s backwards; }
+#authScreen.switching #loginDiv > p, #authScreen.switching #signupDiv > p { animation: fromTop 0.6s ease 0.4s backwards; }
+
+/* ===== Promo slider, winners ticker, spotlight match, player level ===== */
+.promo { margin-bottom: 14px; overflow: hidden; border-radius: 22px; position: relative; }
+.promo-track { display: flex; transition: transform 0.7s cubic-bezier(.65,0,.25,1); }
+.promo-slide { min-width: 100%; display: flex; align-items: center; gap: 16px; padding: 18px 20px 26px; text-align: left; color: #fff; }
+.promo-slide > i { font-size: 2.2rem; animation: promoBounce 1.6s ease-in-out infinite; }
+.promo-slide b { display: block; font-size: 1.1rem; font-weight: 900; }
+.promo-slide small { font-size: 12px; opacity: 0.9; }
+.promo-slide.s1 { background: linear-gradient(120deg, #b91c1c, #ea580c); }
+.promo-slide.s2 { background: linear-gradient(120deg, #b45309, #7c2d12); }
+.promo-slide.s3 { background: linear-gradient(120deg, #4338ca, #7e22ce); }
+.promo-dots { position: absolute; bottom: 9px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.promo-dots i { width: 7px; height: 7px; border-radius: 9px; background: rgba(255,255,255,0.4); transition: width 0.4s ease; }
+.promo-dots i.on { width: 22px; background: #fff; }
+.winners { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.08); overflow: hidden; font-size: 12px; }
+.winners > i { color: #fbbf24; font-size: 1.1rem; }
+.winners > div { flex: 1; overflow: hidden; white-space: nowrap; }
+.winners p { display: inline-block; padding-left: 100%; animation: ticker linear infinite; color: #e5e7eb; }
+.winners b { color: #fbbf24; } .winners p span { margin-right: 40px; }
+.spot { margin-bottom: 18px; padding: 18px; border-radius: 24px; border: 2px solid #f59e0b; background: linear-gradient(135deg, rgba(127,29,29,0.75), rgba(20,10,5,0.9)); animation: spotGlow 2s ease-in-out infinite; }
+.spot-tag { display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 1px; color: #000; background: #fbbf24; padding: 3px 10px; border-radius: 99px; }
+.spot h3 { margin: 8px 0 2px; font-size: 1.15rem; font-weight: 900; color: #fff; }
+.spot-prize { font-size: 2rem; font-weight: 900; color: #34d399; line-height: 1.2; }
+.spot-row { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 12px; font-size: 12px; color: #d1d5db; }
+.spot button { width: 100%; padding: 13px; border-radius: 14px; font-weight: 900; font-size: 14px; color: #fff; background: linear-gradient(90deg, #dc2626, #ea580c); animation: pulseBtn 1.4s ease-in-out infinite; }
+.level { padding: 18px; border-radius: 24px; border: 1px solid; background: rgba(255,255,255,0.04); }
+.level-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.level-top > i { font-size: 2rem; animation: promoBounce 2s ease-in-out infinite; }
+.level-top small { display: block; font-size: 11px; color: #9ca3af; } .level-top b { font-size: 1.15rem; font-weight: 900; }
+.level-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.level-bar div { height: 100%; border-radius: 99px; animation: levelFill 1.2s ease backwards; }
+.level > p { margin-top: 8px; font-size: 11px; color: #9ca3af; }
+.share-btn { width: 100%; padding: 14px; border-radius: 18px; font-weight: 900; font-size: 14px; color: #fff; background: linear-gradient(90deg, #4f46e5, #9333ea); }
+@keyframes promoBounce { 50% { transform: translateY(-6px) rotate(-8deg); } }
+@keyframes ticker { to { transform: translateX(-100%); } }
+@keyframes spotGlow { 50% { box-shadow: 0 0 30px rgba(245,158,11,0.55); } }
+@keyframes pulseBtn { 50% { transform: scale(1.03); } }
+@keyframes levelFill { from { width: 0; } }
+
+/* ===== Squads ===== */
+.mode-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 9px; font-weight: 900; color: #fff; background: #4f46e5; }
+.squad-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.squad-tabs button { padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 800; background: rgba(255,255,255,0.07); color: #d1d5db; }
+.squad-tabs button.on { background: linear-gradient(135deg, #4f46e5, #9333ea); color: #fff; }
+.squad-tabs button:disabled { opacity: 0.35; cursor: not-allowed; }
+.squad-info { margin-bottom: 8px; font-size: 11px; color: #9ca3af; text-align: center; }
+.squad-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
+.squad-item { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; text-align: left; border-radius: 14px; border: 2px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.45); animation: fadeUp 0.35s ease backwards; }
+.squad-item span { min-width: 0; } .squad-item b { display: block; font-size: 13px; color: #fff; }
+.squad-item small { display: block; font-size: 11px; color: #9ca3af; overflow-wrap: anywhere; }
+.squad-item em { font-style: normal; font-size: 11px; font-weight: 900; color: #34d399; white-space: nowrap; }
+.squad-item.on { border-color: #22c55e; background: rgba(34,197,94,0.15); }
+.squad-item:disabled { opacity: 0.45; cursor: not-allowed; } .squad-item:disabled em { color: #f87171; }
+.squad-mine { margin-bottom: 12px; padding: 12px; border-radius: 14px; border: 1px solid rgba(99,102,241,0.4); background: rgba(79,70,229,0.12); font-size: 12px; color: #e5e7eb; }
+.squad-mine p { display: flex; justify-content: space-between; margin-bottom: 6px; color: #a5b4fc; }
+.squad-mine div { padding: 2px 0; } .squad-mine div i { width: 18px; color: #fbbf24; }
+.squad-mine small { display: block; margin-top: 6px; color: #9ca3af; }
+#squadName.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 </style>
 </head>
 <body class="pb-24">
@@ -469,6 +568,16 @@ body { padding-bottom: 110px !important; }
                     <button onclick="openTab('leaderboard')"><i class="fa-solid fa-ranking-star"></i>Top 10</button>
                 </div>
             </div>
+            <div class="promo">
+                <div class="promo-track" id="promoTrack">
+                    <button class="promo-slide s1" onclick="document.getElementById('tournamentList').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-trophy"></i><span><b>Play and Win</b><small>Join a match and compete for prizes</small></span></button>
+                    <button class="promo-slide s2" onclick="openTab('leaderboard')"><i class="fa-solid fa-crown"></i><span><b>Monthly Top 10</b><small>See this month's top depositors</small></span></button>
+                    <button class="promo-slide s3" onclick="shareApp()"><i class="fa-solid fa-user-group"></i><span><b>Invite Your Squad</b><small>Share the app with your friends</small></span></button>
+                </div>
+                <div class="promo-dots" id="promoDots"><i class="on"></i><i></i><i></i></div>
+            </div>
+            <div id="winnersBox"></div>
+            <div id="spotlightBox"></div>
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fire text-orange-500"></i> Active Tournaments</h2>
             </div>
@@ -545,6 +654,8 @@ body { padding-bottom: 110px !important; }
                 <div class="stat-box" style="--c:245,158,11"><i class="fa-solid fa-trophy"></i><p class="stat-value" id="totalWon">0</p><p class="stat-label">Won</p></div>
                 <div class="stat-box" style="--c:59,130,246"><i class="fa-solid fa-coins"></i><p class="stat-value" id="totalEarned">PKR 0</p><p class="stat-label">Earned</p></div>
             </div>
+            <div id="levelBox"></div>
+            <button onclick="shareApp()" class="share-btn"><i class="fa-solid fa-share-nodes"></i> Invite Friends</button>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
                 <p class="text-xs text-gray-400 mb-4">Contact us for any deposit, withdrawal or tournament issue.</p>
@@ -629,6 +740,7 @@ body { padding-bottom: 110px !important; }
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-arrow-down-to-bracket"></i> Deposit Money</h2>
         <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"><i class="fa-solid fa-circle-info"></i> Minimum Deposit: PKR 50</p>
+        <div class="tutorial" id="depositTutorial"></div>
 <div class="space-y-3 mb-4">
             <div class="bg-black/50 p-3.5 rounded-xl border border-white/5 pay-row"><div><p class="text-xs text-gray-400">Easypaisa</p><p class="font-bold text-white text-sm" id="epNumber">03116611590</p><p class="text-xs text-emerald-400" id="epName">Rabia Rasheed</p></div><button class="copy-btn" data-copy-from="epNumber"><i class="fa-solid fa-copy"></i> Copy</button></div>
             <div class="bg-black/50 p-3.5 rounded-xl border border-white/5 pay-row"><div><p class="text-xs text-gray-400">JazzCash</p><p class="font-bold text-white text-sm" id="jcNumber">03315280694</p><p class="text-xs text-emerald-400" id="jcName">Rabia Rasheed</p></div><button class="copy-btn" data-copy-from="jcNumber"><i class="fa-solid fa-copy"></i> Copy</button></div>
@@ -652,6 +764,7 @@ body { padding-bottom: 110px !important; }
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-red-400 flex items-center gap-2"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Money</h2>
         <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400"><i class="fa-solid fa-circle-info"></i> Minimum Withdrawal: PKR 100</p>
+        <div class="tutorial" id="withdrawTutorial"></div>
         <p class="text-xs text-gray-400 mb-4 bg-white/5 p-3 rounded-xl border border-white/5">Available Balance: <span class="text-amber-400 font-bold" id="withdrawBalance">PKR 0</span></p>
         <div class="quick"><button data-amount="100" data-input="withdrawAmount">100</button><button data-amount="200" data-input="withdrawAmount">200</button><button data-amount="500" data-input="withdrawAmount">500</button><button data-amount="Max" data-input="withdrawAmount">Max</button></div>
         <div class="space-y-3 mb-5">
@@ -665,13 +778,21 @@ body { padding-bottom: 110px !important; }
 </div>
 
 <div id="joinModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-    <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
+    <div class="glass-card p-6 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10 shadow-2xl" style="max-height:90vh;overflow-y:auto">
         <h2 class="text-lg font-bold mb-4 text-blue-400 flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> Join Tournament</h2>
         <div class="bg-black/50 p-3.5 rounded-xl border border-white/5 mb-4">
             <p class="text-sm font-bold text-white mb-1" id="joinTName"></p>
             <p class="text-xs text-amber-400">Entry Fee: PKR <span id="joinTFee"></span></p>
         </div>
         <input type="text" id="joinGameUsername" placeholder="Your In-Game Username" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 text-sm mb-5">
+        <div id="squadBox" class="hidden mb-4">
+            <div class="squad-tabs"><button id="tabJoinSquad" onclick="squadTab('join')">Join Squad</button><button id="tabCreateSquad" onclick="squadTab('create')">Create Squad</button></div>
+            <p class="squad-info" id="squadInfo"></p>
+            <div id="squadList" class="squad-list"></div>
+            <div id="squadCreate" class="hidden">
+                <input type="text" id="squadName" maxlength="20" placeholder="Your Squad Name" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 text-sm">
+            </div>
+        </div>
         <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="joinBtn" onclick="confirmJoin()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
     </div>
 </div>
@@ -779,8 +900,11 @@ auth.onAuthStateChanged((user) => {
         currentUser = null;
         remember('dt_logged', null);
         remember('dt_name', null);
+        // Play the entrance again if the welcome popup was covering the screen
+        const covered = !document.getElementById('splash').classList.contains('hidden');
         hideSplash();
         document.getElementById('authScreen').classList.remove('hidden');
+        if(covered) animateAuth('intro');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('bannedScreen').classList.add('hidden');
     }
@@ -959,9 +1083,22 @@ function authErrorText(e){
     return messages[e.code] || e.message;
 }
 
+// Entrance animations run once, then the class is removed
+let authAnimTimer = null;
+function animateAuth(name){
+    const screen = document.getElementById('authScreen');
+    clearTimeout(authAnimTimer);
+    screen.classList.remove('intro', 'switching');
+    void screen.offsetWidth; // restart the animations
+    screen.classList.add(name);
+    authAnimTimer = setTimeout(()=> screen.classList.remove(name), 1900);
+}
+animateAuth('intro');
+
 function toggleAuth(){
     document.getElementById('loginDiv').classList.toggle('hidden');
     document.getElementById('signupDiv').classList.toggle('hidden');
+    animateAuth('switching');
 }
 function login(){
     const btn = document.getElementById('loginBtn');
@@ -1310,6 +1447,8 @@ function renderTournaments(){
     if(!currentUser) return;
     renderActiveTournaments();
     renderMyTournaments();
+    renderSpotlight();
+    renderWinners();
 }
 
 function joinedCountOf(uid){
@@ -1333,6 +1472,7 @@ function updateJoinedCount(){
     updateWinStats();
     const uid = currentUser.uid;
     countTo('totalPlayed', totalJoined(uid, myData));
+    renderLevel(totalJoined(uid, myData));
 
     // Save joined tournaments in the user record
     if(!myData.username) return; // user data not loaded yet
@@ -1371,7 +1511,7 @@ function tournamentResult(uid, t){
     let amount = Number(p.winnings || p.winning_amount || p.prize_won || p.won_amount || p.prize_amount || p.prize || p.reward_amount || p.reward || p.earned) || 0;
     if(!amount){
         if(t.reward_type === 'perkill') amount = (Number(p.kills) || 0) * (Number(t.per_kill_amount) || 0);
-        else if(rank && t.custom_positions) amount = Number(t.custom_positions['pos_' + rank]) || 0;
+        else if(rank && t.custom_positions && modeOf(t) === 'solo') amount = Number(t.custom_positions['pos_' + rank]) || 0;
     }
     return { won: won, amount: amount };
 }
@@ -1484,7 +1624,7 @@ function renderActiveTournaments(){
                     .map(k=>({rank: parseInt(k.replace('pos_', ''), 10), prize: t.custom_positions[k]}))
                     .sort((a,b)=>a.rank - b.rank)
                     .map(p=>`<div><span><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> Rank #${escapeHtml(p.rank)}</span><b class="text-emerald-400">PKR ${escapeHtml(p.prize)}</b></div>`).join('');
-                prizes = `<details class="prizes" data-id="${escapeHtml(key)}"><summary><i class="fa-solid fa-gift"></i> Position Wise Prizes</summary>${rows}</details>`;
+                prizes = `<details class="prizes" data-id="${escapeHtml(key)}"><summary><i class="fa-solid fa-gift"></i> Position Wise Prizes</summary>${modeOf(t) === 'solo' ? '' : '<p class="squad-info">Each team prize is shared equally by its players</p>'}${rows}</details>`;
             }
 
             let button;
@@ -1496,7 +1636,7 @@ function renderActiveTournaments(){
             html += `<div class="t-card ${status === 'live' ? 'live' : ''}">
                 <div class="t-head">
                     <div class="t-icon"><i class="fa-solid fa-crosshairs"></i></div>
-                    <div class="min-w-0"><h3 class="t-title">${escapeHtml(t.title)}</h3><p class="t-game">${escapeHtml(t.game)}</p></div>
+                    <div class="min-w-0"><h3 class="t-title">${escapeHtml(t.title)}</h3><p class="t-game">${escapeHtml(t.game)} <span class="mode-tag">${modeOf(t).toUpperCase()}</span></p></div>
                     <span class="t-badge">${escapeHtml(status)}</span>
                 </div>
                 <div class="t-body">
@@ -1507,6 +1647,7 @@ function renderActiveTournaments(){
                     </div>
                     <div class="t-timer"><span><i class="fa-solid fa-clock text-amber-400"></i> ${startText}</span>${status === 'completed' ? '' : `<span class="countdown" data-start="${start}" data-live="${status === 'live' ? 1 : 0}">${countdownText(start, status === 'live')}</span>`}</div>
                     ${prizes}
+                    ${modeOf(t) === 'solo' ? '' : `<div class="slots"><span><i class="fa-solid fa-people-group"></i> ${modeOf(t) === 'duo' ? 'Duos' : 'Squads'} Created</span><span class="text-white">${squadsOf(t).length}${t.max_squads ? ' / ' + escapeHtml(t.max_squads) : ''}</span></div>`}
                     <div class="slots"><span>Slots Filled</span><span class="text-white">${players} / ${max} Players</span></div>
                     <div class="bar"><div style="width:${percent}%"></div></div>
                     ${button}
@@ -1524,6 +1665,102 @@ function renderActiveTournaments(){
         d.open = openPrizes.has(d.dataset.id);
         d.addEventListener('toggle', ()=> d.open ? openPrizes.add(d.dataset.id) : openPrizes.delete(d.dataset.id));
     });
+}
+
+// ---------- Promo slider ----------
+let promoIndex = 0;
+setInterval(()=>{
+    promoIndex = (promoIndex + 1) % 3;
+    document.getElementById('promoTrack').style.transform = 'translateX(-' + promoIndex * 100 + '%)';
+    [...document.getElementById('promoDots').children].forEach((dot, i)=> dot.classList.toggle('on', i === promoIndex));
+}, 4000);
+
+// ---------- Spotlight: the biggest upcoming match with free slots ----------
+function renderSpotlight(){
+    const pool = t => Number(t.prize_pool) || Object.values(t.custom_positions || {}).reduce((sum, v)=> sum + (Number(v) || 0), 0);
+    const best = Object.entries(allTournaments).filter(([, t])=>{
+        if(!t || String(t.status || 'upcoming').toLowerCase() !== 'upcoming') return false;
+        if(t.participants && t.participants[currentUser.uid]) return false;
+        const max = Number(t.max_players) || 0;
+        const start = parseTime(t.start_time);
+        return t.reward_type !== 'perkill' && pool(t) > 0 && start > Date.now() && (!max || (Number(t.current_players) || 0) < max);
+    }).sort((a, b)=> pool(b[1]) - pool(a[1]) || parseTime(a[1].start_time) - parseTime(b[1].start_time))[0];
+
+    let html = '';
+    if(best){
+        const [key, t] = best;
+        const start = parseTime(t.start_time);
+        const max = Number(t.max_players) || 0;
+        const left = max - (Number(t.current_players) || 0);
+        html = `<div class="spot">
+            <span class="spot-tag"><i class="fa-solid fa-bolt"></i> BIGGEST PRIZE</span>
+            <h3>${escapeHtml(t.title)}</h3>
+            <p class="spot-prize">PKR ${escapeHtml(pool(t))}</p>
+            <div class="spot-row"><span><i class="fa-solid fa-clock"></i> Starts in <b class="countdown" data-start="${start}" data-live="0">${countdownText(start, false)}</b></span>${max ? `<span><i class="fa-solid fa-users"></i> ${left} ${left === 1 ? 'slot' : 'slots'} left</span>` : ''}</div>
+            <button onclick="joinTournament('${escapeHtml(key)}')">Join Now - PKR ${escapeHtml(t.entry_fee || 0)}</button>
+        </div>`;
+    }
+    // Redraw only when something other than the timer changes
+    const stable = html.replace(/(<b class="countdown"[^>]*>)[^<]*/, '$1');
+    if(lastHtml.spotlightBox === stable) return;
+    lastHtml.spotlightBox = stable;
+    document.getElementById('spotlightBox').innerHTML = html;
+}
+
+// ---------- Recent winners, taken from real match results ----------
+function renderWinners(){
+    const winners = [];
+    Object.values(allTournaments)
+        .filter(Boolean)
+        .sort((a, b)=> parseTime(b.start_time) - parseTime(a.start_time))
+        .forEach(t=>{
+            Object.entries(t.participants || {}).forEach(([uid, p])=>{
+                const result = tournamentResult(uid, t);
+                if(result && result.won && result.amount > 0) winners.push(`<span><b>${escapeHtml(p.game_username || 'Player')}</b> won <b>PKR ${escapeHtml(result.amount)}</b> in ${escapeHtml(t.title)}</span>`);
+            });
+        });
+    const list = winners.slice(0, 8);
+    // Longer text scrolls for longer, so the speed stays readable
+    setList('winnersBox', list.length ? `<div class="winners"><i class="fa-solid fa-trophy"></i><div><p style="animation-duration:${8 + list.length * 5}s">${list.join('')}</p></div></div>` : '');
+}
+
+// ---------- Player level, based on matches joined ----------
+const LEVELS = [
+    [0, 'Rookie', '#9ca3af', 'fa-seedling'], [3, 'Bronze', '#d97706', 'fa-shield-halved'], [10, 'Silver', '#cbd5e1', 'fa-medal'],
+    [25, 'Gold', '#fbbf24', 'fa-trophy'], [50, 'Diamond', '#38bdf8', 'fa-gem'], [100, 'Legend', '#f43f5e', 'fa-crown']
+];
+function renderLevel(joined){
+    let i = 0;
+    while(i < LEVELS.length - 1 && joined >= LEVELS[i + 1][0]) i++;
+    const [from, name, color, icon] = LEVELS[i];
+    const next = LEVELS[i + 1];
+    const percent = next ? (joined - from) / (next[0] - from) * 100 : 100;
+    const need = next ? next[0] - joined : 0;
+    setList('levelBox', `<div class="level" style="border-color:${color}">
+        <div class="level-top"><i class="fa-solid ${icon}" style="color:${color}"></i><div><small>Player Level</small><b style="color:${color}">${name}</b></div></div>
+        <div class="level-bar"><div style="width:${Math.max(percent, 4)}%;background:${color}"></div></div>
+        <p>${next ? `Join ${need} more ${need === 1 ? 'match' : 'matches'} to reach ${next[1]}` : 'You have reached the highest level'}</p>
+    </div>`);
+}
+
+// ---------- Share the app ----------
+async function shareApp(){
+    const link = location.protocol.startsWith('http') ? location.href.split('#')[0] : '';
+    const text = 'Join me on Devil Tournament. Play esports matches and compete for prizes!';
+    if(navigator.share){
+        try { await navigator.share({title: 'Devil Tournament', text: text, ...(link && {url: link})}); return; }
+        catch(e){ if(e.name === 'AbortError') return; }
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent((text + ' ' + link).trim()), '_blank');
+}
+
+function mySquadBox(t, me){
+    const squad = me.squad_id && squadsOf(t).find(q=> q.id === me.squad_id);
+    if(!squad) return '';
+    const size = TEAM_SIZE[modeOf(t)];
+    return `<div class="squad-mine"><p><b><i class="fa-solid fa-people-group"></i> ${escapeHtml(squad.name)}</b><span>${squad.members.length} / ${size}</span></p>
+        ${squad.members.map(([uid, p])=> `<div><i class="fa-solid ${uid === squad.id ? 'fa-crown' : 'fa-user'}"></i> ${escapeHtml(p.game_username)}${uid === currentUser.uid ? ' (You)' : ''}</div>`).join('')}
+        ${squad.members.length < size ? '<small>Ask your friends to join this team from the match card.</small>' : ''}</div>`;
 }
 
 function renderMyTournaments(){
@@ -1553,6 +1790,7 @@ function renderMyTournaments(){
                     <h3 class="t-title mb-1">${escapeHtml(t.title)}</h3>
                     <p class="text-xs text-orange-400 font-semibold mb-1">${escapeHtml(t.game)}</p>
                     <p class="text-[11px] text-gray-400 mb-3"><i class="fa-solid fa-calendar-days"></i> ${startTime}</p>
+                    ${mySquadBox(t, joined)}
                     ${rewardText}
                     ${roomBox(t)}
                 </div>`;
@@ -1561,18 +1799,103 @@ function renderMyTournaments(){
         setList('myTournamentList', html || '<p class="text-center text-gray-500 glass-card p-8 rounded-3xl text-xs">You have not joined any tournaments yet</p>');
 }
 
+// ---------- Solo, Duo and Squad ----------
+const TEAM_SIZE = { solo: 1, duo: 2, squad: 4 };
+const modeOf = t => t && TEAM_SIZE[t.mode] ? t.mode : 'solo';
+// Squads are built from the players who joined them, oldest first
+function squadsOf(t){
+    const squads = new Map();
+    Object.entries((t && t.participants) || {})
+        .filter(([, p])=> p && p.squad_id)
+        .sort((a, b)=> (a[1].joined_at || 0) - (b[1].joined_at || 0))
+        .forEach(([uid, p])=>{
+            if(!squads.has(p.squad_id)) squads.set(p.squad_id, { id: p.squad_id, name: p.squad_name || 'Squad', members: [] });
+            squads.get(p.squad_id).members.push([uid, p]);
+        });
+    return [...squads.values()];
+}
+
+// Selected option in the join form
+let joinMode = 'solo';
+let squadChoice = { tab: 'join', id: '' };
+
 function joinTournament(tid){
     selectedTid = tid;
     db.ref('tournaments/'+tid).once('value').then(snap=>{
         const t = snap.val();
+        if(!t) return showPopup('This tournament is no longer available', 'error');
         document.getElementById('joinTName').innerText = t.title;
         document.getElementById('joinTFee').innerText = t.entry_fee;
+        setupSquadBox(t);
         db.ref('users/'+currentUser.uid).once('value').then(userSnap=>{
-            const u = userSnap.val();
+            const u = userSnap.val() || {};
             if(u.game_username) document.getElementById('joinGameUsername').value = u.game_username;
             document.getElementById('joinModal').classList.remove('hidden');
         });
     });
+}
+
+function setupSquadBox(t){
+    joinMode = modeOf(t);
+    document.getElementById('squadBox').classList.toggle('hidden', joinMode === 'solo');
+    document.getElementById('squadName').value = '';
+    if(joinMode === 'solo') return;
+
+    const size = TEAM_SIZE[joinMode];
+    const word = joinMode === 'duo' ? 'Duo' : 'Squad';
+    const squads = squadsOf(t);
+    const limit = Number(t.max_squads) || 0;
+    const canCreate = !limit || squads.length < limit;
+    const open = squads.filter(q=> q.members.length < size);
+    document.getElementById('tabJoinSquad').innerText = 'Join ' + word;
+    document.getElementById('tabCreateSquad').innerText = 'Create ' + word;
+    document.getElementById('squadName').placeholder = 'Your ' + word + ' Name';
+    document.getElementById('tabCreateSquad').disabled = !canCreate;
+    document.getElementById('squadInfo').innerText = word + 's created: ' + squads.length + (limit ? ' / ' + limit : '') +
+        (canCreate ? ' | ' + size + ' players in each' : ' | Limit reached, join an existing ' + word.toLowerCase());
+
+    // Squads with a free place come first
+    squads.sort((a, b)=> (a.members.length >= size) - (b.members.length >= size));
+    document.getElementById('squadList').innerHTML = squads.map(q=>{
+        const full = q.members.length >= size;
+        return `<button class="squad-item" data-squad="${escapeHtml(q.id)}" onclick="pickSquad(this.dataset.squad)" ${full ? 'disabled' : ''}>
+            <span><b>${escapeHtml(q.name)}</b><small>${q.members.map(([, p])=> escapeHtml(p.game_username)).join(', ')}</small></span>
+            <em>${full ? 'FULL' : q.members.length + ' / ' + size}</em></button>`;
+    }).join('') || `<p class="squad-info">No ${word.toLowerCase()} yet. Create the first one!</p>`;
+    squadChoice = { tab: 'join', id: '' };
+    squadTab(!open.length && canCreate ? 'create' : 'join');
+}
+
+function squadTab(tab){
+    squadChoice.tab = tab;
+    document.getElementById('tabJoinSquad').classList.toggle('on', tab === 'join');
+    document.getElementById('tabCreateSquad').classList.toggle('on', tab === 'create');
+    document.getElementById('squadList').classList.toggle('hidden', tab !== 'join');
+    document.getElementById('squadCreate').classList.toggle('hidden', tab !== 'create');
+}
+
+function pickSquad(id){
+    squadChoice.id = id;
+    document.querySelectorAll('.squad-item').forEach(el=> el.classList.toggle('on', el.dataset.squad === id));
+}
+
+// Checks the latest data and returns the squad fields to save
+function squadFields(t){
+    const mode = modeOf(t);
+    if(mode !== joinMode) throw new Error('This match has changed. Close this form and open it again.');
+    if(mode === 'solo') return {};
+    const squads = squadsOf(t);
+    if(squadChoice.tab === 'create'){
+        const name = document.getElementById('squadName').value.trim();
+        const limit = Number(t.max_squads) || 0;
+        if(limit && squads.length >= limit) throw new Error('Squad limit reached. Please join an existing squad.');
+        if(squads.some(q=> q.name.toLowerCase() === name.toLowerCase())) throw new Error('This squad name is already taken');
+        return { squad_id: currentUser.uid, squad_name: name };
+    }
+    const squad = squads.find(q=> q.id === squadChoice.id);
+    if(!squad) throw new Error('This squad is no longer available');
+    if(squad.members.length >= TEAM_SIZE[mode]) throw new Error('This squad is full. Please choose another one.');
+    return { squad_id: squad.id, squad_name: squad.name };
 }
 
 function closeJoinModal(){
@@ -1585,6 +1908,13 @@ function confirmJoin(){
     const tid = selectedTid;
     const gameUsername = document.getElementById('joinGameUsername').value.trim();
     if(!gameUsername) return invalidInput(btn, 'Pay & Join', ['joinGameUsername'], 'Enter your In-Game Username');
+    if(joinMode !== 'solo'){
+        if(squadChoice.tab === 'create' && document.getElementById('squadName').value.trim().length < 2) return invalidInput(btn, 'Pay & Join', ['squadName'], 'Enter a name with at least 2 characters');
+        if(squadChoice.tab === 'join' && !squadChoice.id){
+            showPopup('Select a squad to join, or create your own', 'error');
+            return;
+        }
+    }
 
     submitWithTick(btn, 'Pay & Join', async ()=>{
         const t = (await db.ref('tournaments/'+tid).once('value')).val();
@@ -1593,6 +1923,7 @@ function confirmJoin(){
         if(t.participants && t.participants[currentUser.uid]) throw new Error('You have already joined this tournament');
         if(String(t.status).toLowerCase() === 'completed') throw new Error('This match has ended');
         if(Number(t.max_players) > 0 && (t.current_players || 0) >= Number(t.max_players)) throw new Error('Tournament is full');
+        const squad = squadFields(t);
         const entryFee = parseFloat(t.entry_fee || 0);
         const balance = parseFloat(u.wallet_balance || 0);
         if(balance < entryFee) throw new Error('Insufficient balance! Please deposit first.');
@@ -1605,14 +1936,15 @@ function confirmJoin(){
         updates['tournaments/'+tid+'/current_players'] = (t.current_players || 0) + 1;
         updates['tournaments/'+tid+'/participants/'+currentUser.uid] = {
             game_username: gameUsername,
-            joined_at: Date.now()
+            joined_at: Date.now(),
+            ...squad
         };
         await db.ref().update(updates);
     }, closeJoinModal, 'Tournament joined!');
 }
 
 function showDepositModal(){ document.getElementById('depositModal').classList.remove('hidden'); }
-function closeDepositModal(){ document.getElementById('depositModal').classList.add('hidden'); }
+function closeDepositModal(){ document.getElementById('depositModal').classList.add('hidden'); showTutorial('deposit', -1); }
 
 // Spinner, then tick on success or cross on failure
 async function submitWithTick(btn, label, action, closeModal, successText){
@@ -1632,6 +1964,46 @@ async function submitWithTick(btn, label, action, closeModal, successText){
     }
     resetAuthButton(btn, label);
 }
+
+// ---------- Tutorials (shown only in the deposit and withdraw forms) ----------
+const TUTORIALS = {
+    deposit: { title: 'How to Deposit?', steps: [
+        ['copy', 'Copy the number', 'Copy the Easypaisa or JazzCash number shown below. Check the account name.'],
+        ['paper-plane', 'Send the money', 'Open your Easypaisa or JazzCash app and send at least PKR ' + MIN_DEPOSIT + ' to that number.'],
+        ['camera', 'Save the receipt', 'Take a screenshot of the payment receipt and note the Transaction ID (TID).'],
+        ['pen-to-square', 'Fill in the form', 'Enter the same amount you sent, the TID and the payment method.'],
+        ['receipt', 'Upload the receipt', 'Tap "Upload Payment Receipt" and choose your screenshot.'],
+        ['circle-check', 'Submit and wait', 'Tap Submit. Your balance is added after the admin approves it. Check the status in your Wallet history.']
+    ]},
+    withdraw: { title: 'How to Withdraw?', steps: [
+        ['wallet', 'Check your balance', 'You need at least PKR ' + MIN_WITHDRAW + ' in your wallet to withdraw.'],
+        ['money-bill-wave', 'Enter the amount', 'Type the amount, or tap a quick amount button. "Max" selects your full balance.'],
+        ['mobile-screen', 'Choose the method', 'Select Easypaisa or JazzCash, where you want to receive the money.'],
+        ['user-check', 'Add account details', 'Enter your account number and account holder name. Check them carefully.'],
+        ['paper-plane', 'Send the request', 'Tap Withdraw. The amount is taken from your balance right away.'],
+        ['circle-check', 'Wait for approval', 'The status shows Pending until the admin approves it. If it is rejected, the money is returned to your balance.']
+    ]}
+};
+
+// step -1 shows only the button
+function showTutorial(kind, step){
+    const { title, steps } = TUTORIALS[kind];
+    const open = step >= 0;
+    let html = `<button type="button" class="tut-open" onclick="showTutorial('${kind}', ${open ? -1 : 0})"><i class="fa-solid fa-circle-play"></i> ${open ? 'Hide Tutorial' : title} <i class="fa-solid fa-chevron-${open ? 'up' : 'down'}"></i></button>`;
+    if(open){
+        const [icon, heading, text] = steps[step];
+        const last = step === steps.length - 1;
+        html += `<div class="tut-card">
+            <div class="tut-step"><div class="tut-icon"><i class="fa-solid fa-${icon}"></i></div><small>Step ${step + 1} of ${steps.length}</small><h3>${heading}</h3><p>${escapeHtml(text)}</p></div>
+            <div class="tut-dots">${steps.map((x, i)=>`<button type="button" class="${i === step ? 'on' : ''}" onclick="showTutorial('${kind}', ${i})" aria-label="Step ${i + 1}"></button>`).join('')}</div>
+            <div class="tut-nav"><button type="button" onclick="showTutorial('${kind}', ${step - 1})" ${step ? '' : 'disabled'}>Back</button><button type="button" onclick="showTutorial('${kind}', ${last ? -1 : step + 1})">${last ? 'Got it' : 'Next'}</button></div>
+        </div>`;
+    }
+    document.getElementById(kind + 'Tutorial').innerHTML = html;
+}
+
+showTutorial('deposit', -1);
+showTutorial('withdraw', -1);
 
 // Receipt picture is made smaller before saving
 let receiptImage = '';
@@ -1723,7 +2095,7 @@ function submitDeposit(){
 }
 
 function showWithdrawModal(){ document.getElementById('withdrawModal').classList.remove('hidden'); }
-function closeWithdrawModal(){ document.getElementById('withdrawModal').classList.add('hidden'); }
+function closeWithdrawModal(){ document.getElementById('withdrawModal').classList.add('hidden'); showTutorial('withdraw', -1); }
 
 function submitWithdraw(){
     const btn = document.getElementById('withdrawBtn');
