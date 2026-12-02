@@ -668,6 +668,10 @@ body { padding-bottom: 110px !important; }
                         <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
                         <div><p class="text-sm font-bold text-white">WhatsApp Support</p><p class="text-xs text-emerald-400">03116611590</p></div>
                     </a>
+                    <a href="https://youtube.com/@devil_279-27" target="_blank" rel="noopener" class="flex items-center gap-3 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 p-3.5 rounded-xl transition">
+                        <i class="fa-brands fa-youtube text-2xl text-red-500"></i>
+                        <div><p class="text-sm font-bold text-white">YouTube Channel</p><p class="text-xs text-red-400">Devil_279 - Subscribe for Free Fire videos</p></div>
+                    </a>
                     <a href="mailto:arslangaming116a@gmail.com" class="flex items-center gap-3 bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 p-3.5 rounded-xl transition">
                         <i class="fa-solid fa-envelope text-xl text-blue-400"></i>
                         <div class="min-w-0"><p class="text-sm font-bold text-white">Email Support</p><p class="text-xs text-blue-400 break-all">arslangaming116a@gmail.com</p></div>
@@ -794,6 +798,28 @@ body { padding-bottom: 110px !important; }
             </div>
         </div>
         <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="joinBtn" onclick="confirmJoin()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
+    </div>
+</div>
+
+<!-- Get the app popup -->
+<div id="appPopup" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 z-[80]">
+    <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-orange-500/40 text-center" style="animation: sheetUp 0.5s ease">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-red-600 to-orange-500 flex items-center justify-center text-3xl"><i class="fa-brands fa-android"></i></div>
+        <h2 class="text-xl font-black text-white">Get the Devil Tournament App</h2>
+        <p class="text-xs text-gray-400 mt-1 mb-5">Faster loading, instant match alerts and a better experience.</p>
+        <a id="appDownload" href="#" class="block w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-emerald-600 to-green-500 mb-3"><i class="fa-solid fa-download"></i> Download App</a>
+        <button onclick="closeAppPopup()" class="w-full py-3 rounded-xl font-bold text-sm bg-white/5 text-gray-300">Continue on Web</button>
+    </div>
+</div>
+
+<!-- Notification permission popup -->
+<div id="notifAsk" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[79]">
+    <div class="glass-card p-6 rounded-3xl max-w-sm w-full border border-amber-500/40 text-center" style="animation: popIn 0.4s ease">
+        <i class="fa-solid fa-bell text-4xl text-amber-400 mb-3"></i>
+        <h2 class="text-lg font-black text-white">Turn on notifications?</h2>
+        <p class="text-xs text-gray-400 mt-1 mb-5">Get alerts for room details, match results and prizes.</p>
+        <button onclick="allowNotifications()" class="w-full py-3 rounded-xl font-black text-sm bg-gradient-to-r from-red-600 to-orange-500 mb-2">Allow</button>
+        <button onclick="closeNotifAsk()" class="w-full py-3 rounded-xl font-bold text-sm bg-white/5 text-gray-300">Not Now</button>
     </div>
 </div>
 
@@ -1310,6 +1336,8 @@ document.querySelector('main').addEventListener('touchend', e=>{
 }, {passive: true});
 
 let seenNotifs = new Set();
+let alerted = new Set();
+let seenReady = false;
 let audioCtx = null;
 // Browsers allow sound only after the first tap
 document.addEventListener('click', ()=>{
@@ -1342,8 +1370,45 @@ function ringBell(){
     }
 }
 
+// ---------- App download popup ----------
+// Put the link of your APK here (for example a Google Drive or GitHub link). While it is empty the popup stays hidden.
+const APK_URL = '';
+const isApp = () => /; wv\)|DevilApp/i.test(navigator.userAgent) || window.matchMedia('(display-mode: standalone)').matches;
+function maybeShowAppPopup(){
+    if(!APK_URL || isApp() || !/Android/i.test(navigator.userAgent) || remember('app_popup_day') === new Date().toDateString()) return;
+    document.getElementById('appDownload').href = APK_URL;
+    document.getElementById('appPopup').classList.remove('hidden');
+}
+function closeAppPopup(){
+    remember('app_popup_day', new Date().toDateString()); // shown once a day
+    document.getElementById('appPopup').classList.add('hidden');
+    setTimeout(maybeAskNotifications, 600);
+}
+document.getElementById('appDownload').addEventListener('click', ()=> setTimeout(closeAppPopup, 300));
+
+// ---------- Phone notifications ----------
+const canNotify = () => 'Notification' in window;
+function maybeAskNotifications(){
+    if(!canNotify() || Notification.permission !== 'default' || remember('notif_asked') === new Date().toDateString()) return;
+    document.getElementById('notifAsk').classList.remove('hidden');
+}
+function closeNotifAsk(){
+    remember('notif_asked', new Date().toDateString());
+    document.getElementById('notifAsk').classList.add('hidden');
+}
+function allowNotifications(){
+    closeNotifAsk();
+    try { Notification.requestPermission(); } catch(e) {}
+}
+function systemNotify(title, body){
+    if(!canNotify() || Notification.permission !== 'granted' || !document.hidden) return; // only when the app is in the background
+    try { new Notification(title, { body: body, tag: 'dt-' + title }); } catch(e) {}
+}
+
 function loadNotifications(){
     seenNotifs = new Set();
+    alerted = new Set();
+    seenReady = false;
     db.ref('notifications/'+currentUser.uid).off();
     db.ref('notifications/'+currentUser.uid).orderByChild('created_at').limitToLast(50).on('value', (snap)=>{
         const data = snap.val();
@@ -1370,6 +1435,7 @@ function loadNotifications(){
             });
         } else html = '<p class="text-center text-gray-500 glass-card p-6 rounded-2xl text-xs">No notifications yet</p>';
         document.getElementById('notificationsList').innerHTML = html;
+        if(!seenReady) setTimeout(()=>{ maybeShowAppPopup(); if(document.getElementById('appPopup').classList.contains('hidden')) maybeAskNotifications(); }, 2500);
         // Bell rings only for a new unread notification
         let hasNew = false;
         Object.keys(data || {}).forEach(k=>{
@@ -1377,6 +1443,11 @@ function loadNotifications(){
             seenNotifs.add(k);
         });
         if(hasNew) ringBell();
+        // Phone alert for notifications that arrived while this app was open
+        if(seenReady) Object.keys(data || {}).forEach(k=>{
+            if(!data[k].read && !alerted.has(k)){ alerted.add(k); systemNotify(data[k].title, data[k].message); }
+        });
+        seenReady = true;
         const badge = document.getElementById('notifBadge');
         if(unreadCount > 0){ badge.innerText = unreadCount; badge.classList.remove('hidden'); }
         else { badge.classList.add('hidden'); }
