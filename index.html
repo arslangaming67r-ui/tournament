@@ -472,6 +472,22 @@ body { padding-bottom: 110px !important; }
 .squad-mine div { padding: 2px 0; } .squad-mine div i { width: 18px; color: #fbbf24; }
 .squad-mine small { display: block; margin-top: 6px; color: #9ca3af; }
 #squadName.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+
+/* ===== Tournament rules ===== */
+.rules-box { margin-bottom: 12px; padding: 12px 14px; max-height: 170px; overflow-y: auto; border-radius: 14px; border: 1px solid rgba(239,68,68,0.4); background: rgba(127,29,29,0.18); }
+.rules-title { margin-bottom: 6px; font-size: 12px; font-weight: 900; color: #fca5a5; }
+.rules-box ol { margin-left: 18px; list-style: decimal; font-size: 11px; line-height: 1.5; color: #d1d5db; }
+.rules-box li { margin-bottom: 4px; }
+.rules-check { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,0.05); font-size: 12px; color: #e5e7eb; cursor: pointer; }
+.rules-check input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: #22c55e; }
+.rules-check.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
+
+/* ===== Wagering ===== */
+.wager { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid; font-size: 12px; line-height: 1.5; }
+.wager.wait { color: #fde68a; border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.1); }
+.wager.done { color: #6ee7b7; border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.1); }
+.wager-bar { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.wager-bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #22c55e); transition: width 0.6s ease; }
 </style>
 </head>
 <body class="pb-24">
@@ -768,6 +784,7 @@ body { padding-bottom: 110px !important; }
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-red-400 flex items-center gap-2"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Money</h2>
         <p class="text-sm font-black text-center mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400"><i class="fa-solid fa-circle-info"></i> Minimum Withdrawal: PKR 100</p>
+        <div id="wagerBox" class="wager hidden"></div>
         <div class="tutorial" id="withdrawTutorial"></div>
         <p class="text-xs text-gray-400 mb-4 bg-white/5 p-3 rounded-xl border border-white/5">Available Balance: <span class="text-amber-400 font-bold" id="withdrawBalance">PKR 0</span></p>
         <div class="quick"><button data-amount="100" data-input="withdrawAmount">100</button><button data-amount="200" data-input="withdrawAmount">200</button><button data-amount="500" data-input="withdrawAmount">500</button><button data-amount="Max" data-input="withdrawAmount">Max</button></div>
@@ -797,6 +814,11 @@ body { padding-bottom: 110px !important; }
                 <input type="text" id="squadName" maxlength="20" placeholder="Your Squad Name" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 text-sm">
             </div>
         </div>
+        <div id="rulesBox" class="rules-box">
+            <p class="rules-title"><i class="fa-solid fa-gavel"></i> Tournament Rules</p>
+            <ol><li>Using any hack, cheat, mod, aimbot, wallhack, script or unfair tool is strictly prohibited.</li><li>Using a panel, injector or any third-party software that gives an advantage is not allowed.</li><li>Teaming up with opponents, using more than one account or playing for another player is not allowed.</li><li>Use the same in-game username that you entered when joining the match.</li><li>Join the room on time. Late players cannot get a refund or a new room.</li><li>Do not share the Room ID and Password with anyone who has not joined the match.</li><li>Abusive language, harassment or disrespect to players or admins is not allowed.</li><li>Bugs and glitches must not be used to gain an advantage.</li><li>Admin may ask for a screen recording or proof. Refusing to provide it can lead to disqualification.</li><li>Players who break the rules lose their entry fee and prizes, and the account can be banned permanently.</li><li>The decision of the admin is final in every dispute.</li></ol>
+        </div>
+        <label id="rulesLabel" class="rules-check"><input type="checkbox" id="rulesCheck"><span>I have read and I agree to follow all the tournament rules.</span></label>
         <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="joinBtn" onclick="confirmJoin()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
     </div>
 </div>
@@ -851,6 +873,27 @@ let currentUser = null;
 let selectedTid = null;
 const MIN_DEPOSIT = 50;
 const MIN_WITHDRAW = 100;
+
+// Wagering: before a withdrawal the player must earn this share of all approved deposits from tournaments
+const WAGER_RATE = 0.1;
+let earnedTotal = 0;
+let depositedTotal = 0;
+let depositsLoaded = false;
+function wagerState(){
+    const need = Math.round(depositedTotal * WAGER_RATE * 100) / 100;
+    const left = Math.max(0, Math.round((need - earnedTotal) * 100) / 100);
+    return { need, left, percent: need ? Math.min(100, earnedTotal / need * 100) : 100 };
+}
+function refreshWager(){
+    const box = document.getElementById('wagerBox');
+    if(!box) return;
+    const w = wagerState();
+    box.classList.toggle('hidden', !depositedTotal);
+    box.className = 'wager ' + (w.left ? 'wait' : 'done') + (depositedTotal ? '' : ' hidden');
+    box.innerHTML = w.left
+        ? `<p><i class="fa-solid fa-lock"></i> To withdraw, first earn PKR ${w.need} from tournaments (${WAGER_RATE}x of your deposits). Earn <b>PKR ${w.left}</b> more.</p><div class="wager-bar"><div style="width:${Math.max(w.percent, 3)}%"></div></div>`
+        : '<p><i class="fa-solid fa-lock-open"></i> Wagering complete. You can withdraw.</p>';
+}
 
 // Holds the dashboard until the tick animation ends
 let authGate = Promise.resolve();
@@ -1402,8 +1445,13 @@ function allowNotifications(){
 }
 function systemNotify(title, body){
     if(!canNotify() || Notification.permission !== 'granted' || !document.hidden) return; // only when the app is in the background
-    try { new Notification(title, { body: body, tag: 'dt-' + title }); } catch(e) {}
+    const options = { body: body, tag: 'dt-' + title };
+    // Android Chrome only allows notifications through a service worker
+    const direct = ()=>{ try { new Notification(title, options); } catch(e) {} };
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(reg=> reg ? reg.showNotification(title, options) : direct()).catch(direct);
+    else direct();
 }
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 function loadNotifications(){
     seenNotifs = new Set();
@@ -1445,7 +1493,11 @@ function loadNotifications(){
         if(hasNew) ringBell();
         // Phone alert for notifications that arrived while this app was open
         if(seenReady) Object.keys(data || {}).forEach(k=>{
-            if(!data[k].read && !alerted.has(k)){ alerted.add(k); systemNotify(data[k].title, data[k].message); }
+            if(!data[k].read && !alerted.has(k)){
+                alerted.add(k);
+                systemNotify(data[k].title, data[k].message);
+                if(!document.hidden) toast(data[k].title);
+            }
         });
         seenReady = true;
         const badge = document.getElementById('notifBadge');
@@ -1610,6 +1662,8 @@ function updateWinStats(){
     const list = Object.values(results);
     const won = Math.max(list.filter(r=>r.won).length, Number(myData.total_won) || 0);
     const earned = Math.max(list.reduce((sum, r)=> sum + (Number(r.amount) || 0), 0), Number(myData.total_earned) || 0);
+    earnedTotal = earned;
+    refreshWager();
     countTo('totalWon', won);
     countTo('totalEarned', earned, v => 'PKR ' + Math.round(v));
     if(Object.keys(updates).length){
@@ -1898,6 +1952,8 @@ function joinTournament(tid){
         document.getElementById('joinTName').innerText = t.title;
         document.getElementById('joinTFee').innerText = t.entry_fee;
         setupSquadBox(t);
+        document.getElementById('rulesCheck').checked = false;
+        document.getElementById('rulesBox').scrollTop = 0;
         db.ref('users/'+currentUser.uid).once('value').then(userSnap=>{
             const u = userSnap.val() || {};
             if(u.game_username) document.getElementById('joinGameUsername').value = u.game_username;
@@ -1979,6 +2035,7 @@ function confirmJoin(){
     const tid = selectedTid;
     const gameUsername = document.getElementById('joinGameUsername').value.trim();
     if(!gameUsername) return invalidInput(btn, 'Pay & Join', ['joinGameUsername'], 'Enter your In-Game Username');
+    if(!document.getElementById('rulesCheck').checked) return invalidInput(btn, 'Pay & Join', ['rulesLabel'], 'Please read and accept the tournament rules to join');
     if(joinMode !== 'solo'){
         if(squadChoice.tab === 'create' && document.getElementById('squadName').value.trim().length < 2) return invalidInput(btn, 'Pay & Join', ['squadName'], 'Enter a name with at least 2 characters');
         if(squadChoice.tab === 'join' && !squadChoice.id){
@@ -2165,7 +2222,7 @@ function submitDeposit(){
     }, 'Deposit request sent! The admin will verify it soon.');
 }
 
-function showWithdrawModal(){ document.getElementById('withdrawModal').classList.remove('hidden'); }
+function showWithdrawModal(){ refreshWager(); document.getElementById('withdrawModal').classList.remove('hidden'); }
 function closeWithdrawModal(){ document.getElementById('withdrawModal').classList.add('hidden'); showTutorial('withdraw', -1); }
 
 function submitWithdraw(){
@@ -2182,6 +2239,9 @@ function submitWithdraw(){
     if(!name) bad.push('withdrawName');
     if(bad.length) return invalidInput(btn, 'Withdraw', bad, 'Please fill in all withdrawal fields correctly');
     if(amount < MIN_WITHDRAW) return invalidInput(btn, 'Withdraw', ['withdrawAmount'], 'Minimum withdrawal is PKR ' + MIN_WITHDRAW);
+    if(!depositsLoaded) return invalidInput(btn, 'Withdraw', ['withdrawAmount'], 'Please wait a moment and try again');
+    const wager = wagerState();
+    if(wager.left > 0) return invalidInput(btn, 'Withdraw', ['withdrawAmount'], 'Earn PKR ' + wager.left + ' more from tournaments before you can withdraw');
 
     submitWithTick(btn, 'Withdraw', async ()=>{
         const snap = await db.ref('users/'+currentUser.uid).once('value');
@@ -2220,15 +2280,22 @@ function loadChat(){
     const box = document.getElementById('chatMessages');
     const hello = '<p class="text-center text-gray-500 text-xs py-6">Hello! Write your problem here and the admin will reply.</p>';
     box.innerHTML = hello;
+    let chatReady = false;
+    let lastReply = '';
     db.ref(chatPath + '/messages').limitToLast(100).on('value', snap=>{
         let html = '';
+        let newest = null;
         snap.forEach(child=>{
             const m = child.val();
+            if(m.from === 'admin') newest = Object.assign({ key: child.key }, m);
             const time = new Date(m.created_at).toLocaleString('en-PK', {dateStyle: 'short', timeStyle: 'short'});
             html += `<div class="msg ${m.from === 'user' ? 'me' : 'them'}">${escapeHtml(m.text)}<small>${m.from === 'user' ? 'You' : 'Admin'} - ${time}</small></div>`;
         });
         box.innerHTML = html || hello;
         box.scrollTop = box.scrollHeight;
+        if(chatReady && newest && newest.key !== lastReply && (document.hidden || !chatIsOpen())) systemNotify('Support Chat', newest.text);
+        if(newest) lastReply = newest.key;
+        chatReady = true;
     }, ()=>{ box.innerHTML = '<p class="text-center text-red-400 text-xs py-6">Chat is not available. Please use WhatsApp support.</p>'; });
 
     db.ref(chatPath + '/meta/unread_user').on('value', snap=>{
@@ -2435,7 +2502,12 @@ function loadTransactions(){
         });
     }
 
-    listen('deposits', 'deposit', list => deposits = list);
+    listen('deposits', 'deposit', list => {
+        deposits = list;
+        depositsLoaded = true;
+        depositedTotal = list.reduce((sum, d)=> sum + (getStatusInfo(d.status).label === 'Approved' ? Number(d.amount) || 0 : 0), 0);
+        refreshWager();
+    });
     listen('withdraws', 'withdraw', list => withdraws = list);
 
     // Reset the totals at midnight, even if the app stays open
