@@ -494,6 +494,33 @@ body { padding-bottom: 110px !important; }
 .invite-card { padding: 18px; text-align: center; border-radius: 24px; border: 2px solid rgba(16,185,129,0.5); background: linear-gradient(135deg, rgba(6,78,59,0.7), rgba(10,10,16,0.9)); animation: spotGlow 2.5s ease-in-out infinite; }
 .invite-code { margin-top: 4px; font-size: 1.9rem; font-weight: 900; letter-spacing: 4px; color: #6ee7b7; text-shadow: 0 0 18px rgba(16,185,129,0.6); }
 .invite-btn { padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #fff; }
+/* Invite network tree */
+.tree-node { position: relative; padding-top: 6px; }
+.tree-kids { margin-left: 16px; padding-left: 16px; border-left: 2px solid rgba(16,185,129,0.4); }
+.tree-kids > .tree-node::before { content: ''; position: absolute; left: -16px; top: 30px; width: 14px; border-top: 2px solid rgba(16,185,129,0.4); }
+.tree-card { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 11px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+.tree-card.has-kids { cursor: pointer; }
+.tree-card.root { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.12); }
+.tree-lvl { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #000; background: #34d399; }
+.tree-lvl.l2 { background: #fbbf24; } .tree-lvl.l3 { background: #fb923c; } .tree-lvl.l4 { background: #f472b6; }
+.tree-caret { flex: none; font-size: 10px; color: #9ca3af; transition: transform 0.2s; }
+.tree-node.collapsed > .tree-card .tree-caret { transform: rotate(-90deg); }
+.tree-node.collapsed > .tree-kids { display: none; }
+.tree-chip { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.08); color: #d1d5db; }
+/* Google login, optional photo, profile setup */
+.gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px; border-radius: 12px; background: #fff; color: #1f2937; font-weight: 800; font-size: 13px; transition: transform 0.15s; }
+.gbtn:active { transform: scale(0.98); }
+.gbtn i { color: #ea4335; font-size: 16px; }
+.or-line { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; }
+.or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.12); }
+.photo-pick { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; border: 1px dashed rgba(255,255,255,0.2); background: rgba(0,0,0,0.35); }
+.photo-circle { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #dc2626, #ea580c); border: 2px solid #fb923c; }
+.photo-circle img { width: 100%; height: 100%; object-fit: cover; }
+.seg3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.seg3 button { padding: 10px 4px; border-radius: 12px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #d1d5db; }
+.seg3 button.on { background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; border-color: transparent; }
+.mchip { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #9ca3af; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+.mchip.on { color: #fff; background: rgba(59,130,246,0.35); border-color: rgba(59,130,246,0.6); }
 #signupRef.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 #redeemInput.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 </style>
@@ -526,6 +553,40 @@ body { padding-bottom: 110px !important; }
     </div>
 </div>
 
+<!-- Profile setup: shown once after a new Google sign in -->
+<div id="profileSetup" class="hidden max-w-md mx-auto mt-10 p-4">
+    <div class="glass p-7 rounded-3xl border border-white/10 shadow-2xl">
+        <div class="text-center mb-5">
+            <h2 class="text-2xl font-black text-white">Almost there!</h2>
+            <p class="text-xs text-gray-400 mt-1">Finish your profile to start playing.</p>
+            <p class="inline-block mt-3 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 break-all"><i class="fa-brands fa-google"></i> <span id="setupEmail"></span></p>
+        </div>
+        <div class="mb-4">
+            <p class="text-xs font-bold text-white mb-2">Profile photo <span class="text-gray-500 font-normal">(optional)</span></p>
+            <div class="flex items-center gap-3 mb-3">
+                <div class="photo-circle" id="setupPhotoCircle" style="width:64px;height:64px"><i class="fa-solid fa-user text-white text-xl"></i></div>
+                <p class="text-[11px] text-gray-400 flex-1">Use your Google photo, add your own, or skip it. You can change it later in Profile.</p>
+            </div>
+            <div class="seg3">
+                <button type="button" id="setupGoogle" onclick="setupPhotoMode('google')">Google photo</button>
+                <button type="button" id="setupUpload" onclick="document.getElementById('setupPhotoInput').click()">Add photo</button>
+                <button type="button" id="setupNone" class="on" onclick="setupPhotoMode('none')">Skip</button>
+            </div>
+            <input type="file" id="setupPhotoInput" accept="image/*" class="hidden" onchange="pickSetupPhoto(this)">
+        </div>
+        <div class="space-y-3 mb-5">
+            <input type="text" id="setupName" maxlength="30" placeholder="Username" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
+            <input type="text" id="setupGameName" maxlength="30" placeholder="In-Game Name (IGN)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
+            <div>
+                <input type="text" id="setupRef" maxlength="20" placeholder="Referral Code" autocapitalize="characters" autocomplete="off" class="w-full p-3.5 bg-black/60 border border-emerald-500/30 rounded-xl focus:outline-none focus:border-emerald-500 text-sm uppercase tracking-widest transition">
+                <p class="text-[10px] text-gray-500 mt-1 ml-1">Optional. Use a friend's code, or keep DEVIL-ARMY.</p>
+            </div>
+        </div>
+        <button id="setupBtn" onclick="finishSetup()" class="auth-btn w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 p-3.5 rounded-xl font-bold mb-3 shadow-lg shadow-emerald-600/30 transition text-sm">Finish</button>
+        <button type="button" onclick="cancelSetup()" class="w-full text-xs text-gray-400 py-2">Use a different account</button>
+    </div>
+</div>
+
 <!-- Auth Screen -->
 <div id="authScreen" class="max-w-md mx-auto mt-16 p-4">
     <div class="glass p-8 rounded-3xl border border-white/10 shadow-2xl">
@@ -543,11 +604,19 @@ body { padding-bottom: 110px !important; }
                 <input type="password" id="loginPass" placeholder="Password" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
             </div>
             <button id="loginBtn" onclick="login()" class="auth-btn w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 p-3.5 rounded-xl font-bold mb-4 shadow-lg shadow-blue-600/30 transition text-sm">Login</button>
+            <div class="or-line">or</div>
+            <button type="button" onclick="googleLogin()" class="gbtn mb-4"><i class="fa-brands fa-google"></i> Continue with Google</button>
             <p class="text-center text-xs mb-3"><a href="javascript:void(0)" onclick="openForgot()" class="text-blue-400 font-semibold hover:underline"><i class="fa-solid fa-key"></i> Forgot Password?</a></p>
             <p class="text-center text-xs text-gray-400">Don't have an account? <a href="javascript:void(0)" onclick="toggleAuth()" class="text-orange-400 font-semibold hover:underline">Signup</a></p>
         </div>
 
 <div id="signupDiv" class="hidden">
+            <div class="photo-pick mb-3">
+                <label for="signupPhotoInput" class="photo-circle cursor-pointer" id="signupPhotoCircle"><i class="fa-solid fa-camera text-white"></i></label>
+                <div class="min-w-0 flex-1"><p class="text-xs font-bold text-white">Profile photo <span class="text-gray-500 font-normal">(optional)</span></p><p class="text-[10px] text-gray-500">Tap the circle to add one, or skip it.</p></div>
+                <button type="button" id="signupPhotoRemove" onclick="clearSignupPhoto()" class="hidden text-[11px] font-bold text-red-400 px-2">Remove</button>
+                <input type="file" id="signupPhotoInput" accept="image/*" class="hidden" onchange="pickSignupPhoto(this)">
+            </div>
             <div class="space-y-3 mb-5">
                 <input type="text" id="signupName" placeholder="Username" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
                 <input type="text" id="signupGameName" placeholder="In-Game Name (IGN)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
@@ -555,10 +624,12 @@ body { padding-bottom: 110px !important; }
                 <input type="password" id="signupPass" placeholder="Password (min 6 chars)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm transition">
                 <div>
                     <input type="text" id="signupRef" maxlength="20" placeholder="Referral Code" autocapitalize="characters" autocomplete="off" class="w-full p-3.5 bg-black/60 border border-emerald-500/30 rounded-xl focus:outline-none focus:border-emerald-500 text-sm uppercase tracking-widest transition">
-                    <p class="text-[10px] text-gray-500 mt-1 ml-1" id="signupRefNote">Optional. Use a friend's code, or keep DEVIL-ARMY.</p>
+                    <p class="text-[10px] text-gray-500 mt-1 ml-1" id="signupRefNote">Optional. Use a friend's code, or keep DEVIL-ARMY. You get your own DEVIL code after signup.</p>
                 </div>
             </div>
             <button id="signupBtn" onclick="signup()" class="auth-btn w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 p-3.5 rounded-xl font-bold mb-4 shadow-lg shadow-emerald-600/30 transition text-sm">Create Account</button>
+            <div class="or-line">or</div>
+            <button type="button" onclick="googleLogin()" class="gbtn mb-4"><i class="fa-brands fa-google"></i> Sign up with Google</button>
             <p class="text-center text-xs text-gray-400">Already have an account? <a href="javascript:void(0)" onclick="toggleAuth()" class="text-orange-400 font-semibold hover:underline">Login</a></p>
         </div>
     </div>
@@ -614,6 +685,10 @@ body { padding-bottom: 110px !important; }
                 <button class="chip" data-filter="upcoming">Upcoming</button>
                 <button class="chip" data-filter="live">Live</button>
                 <button class="chip" data-filter="joined">Joined</button>
+            </div>
+            <input id="matchSearch" type="search" placeholder="Search matches by name" autocomplete="off" class="w-full p-2.5 bg-black/60 border border-white/10 rounded-xl text-xs mb-2 focus:outline-none focus:border-orange-500">
+            <div class="flex gap-2 mb-3 overflow-x-auto" id="modeChips">
+                <button class="mchip on" data-mode="any">All modes</button><button class="mchip" data-mode="solo">Solo</button><button class="mchip" data-mode="duo">Duo</button><button class="mchip" data-mode="squad">Squad</button>
             </div>
             <div id="tournamentList" class="space-y-4"><div class="skeleton"></div><div class="skeleton"></div></div>
         </div>
@@ -685,6 +760,9 @@ body { padding-bottom: 110px !important; }
             </div>
             <h3 class="font-bold text-sm text-gray-200 pt-1"><i class="fa-solid fa-users text-blue-400"></i> My Invitees</h3>
             <div id="inviteeList" class="space-y-3"></div>
+            <h3 class="font-bold text-sm text-gray-200 pt-3"><i class="fa-solid fa-sitemap text-emerald-400"></i> My Invite Network</h3>
+            <p class="text-[11px] text-gray-400 -mt-2">When your friends invite their own friends, they show up here level by level. Tap a person to open or close their branch. You earn the bonus for friends you invite directly (Level 1).</p>
+            <div id="inviteTree"></div>
         </div>
 
         <div id="profilePage" class="hidden space-y-5">
@@ -701,9 +779,11 @@ body { padding-bottom: 110px !important; }
                 <p class="text-[10px] text-gray-500 mb-3">Tap the circle to change your photo</p>
                 <h2 class="text-xl font-black text-white" id="profileName">User</h2>
                 <p class="text-gray-400 text-xs mb-2" id="profileEmail">user@mail.com</p>
+                <p id="profileMethod" class="hidden mb-2"><span class="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-gray-300"><i class="fa-brands fa-google text-red-400"></i> Google account</span></p>
                 <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
                     Game IGN: <span id="profileGameName">Not Set</span>
                 </div>
+                <button onclick="openEditProfile()" class="mt-4 w-full bg-white/5 hover:bg-white/10 border border-white/10 p-3 rounded-xl font-bold text-sm text-gray-200 transition"><i class="fa-solid fa-pen"></i> Edit Profile</button>
             </div>
             <div class="grid grid-cols-3 gap-3">
                 <div class="stat-box" style="--c:16,185,129"><i class="fa-solid fa-gamepad"></i><p class="stat-value" id="totalPlayed">0</p><p class="stat-label">Joined</p></div>
@@ -864,6 +944,19 @@ body { padding-bottom: 110px !important; }
     </div>
 </div>
 
+<!-- Edit profile -->
+<div id="editProfileModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
+        <h2 class="text-lg font-bold mb-4 text-orange-400 flex items-center gap-2"><i class="fa-solid fa-pen"></i> Edit Profile</h2>
+        <div class="space-y-3 mb-4">
+            <input type="text" id="editName" maxlength="30" placeholder="Username" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+            <input type="text" id="editGame" maxlength="30" placeholder="In-Game Name (IGN)" class="w-full p-3.5 bg-black/60 border border-white/10 rounded-xl focus:outline-none focus:border-orange-500 text-sm">
+        </div>
+        <button id="editPhotoRemove" onclick="removePhoto()" class="hidden w-full mb-3 text-xs font-bold text-red-400 py-2"><i class="fa-solid fa-trash"></i> Remove my photo</button>
+        <div class="grid grid-cols-2 gap-3"><button onclick="closeEditProfile()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button onclick="saveProfile()" class="bg-gradient-to-r from-emerald-600 to-teal-600 p-3 rounded-xl font-bold text-sm transition">Save</button></div>
+    </div>
+</div>
+
 <!-- Community popup, shown after every login -->
 <div id="communityPopup" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-[81]">
     <div class="glass-card p-6 rounded-3xl max-w-sm w-full border border-emerald-500/40 text-center" style="animation: popIn 0.5s ease">
@@ -994,27 +1087,14 @@ auth.onAuthStateChanged((user) => {
         const userData = db.ref('users/'+user.uid).once('value').then(snap=>snap.val()).catch(()=>null);
         // Auto login waits 0.8 seconds at most; the live listener still checks for bans
         const ready = auto ? Promise.race([userData, wait(800).then(()=>null)]) : userData;
-        Promise.all([ready, authGate]).then(([u])=>{
+        Promise.all([ready, authGate]).then(async ([u])=>{
             if(!auth.currentUser) return;
-            currentUser = user;
-            manualAuth = false;
-            remember('dt_logged', '1');
-            resetAuthForm();
-            if(isBanned(u)){ hideSplash(); return showBanned(u); }
-            document.getElementById('authScreen').classList.add('hidden');
-            document.getElementById('mainApp').classList.remove('hidden');
-            document.getElementById('bannedScreen').classList.add('hidden');
-            if(auto){
-                if(u && u.username) remember('dt_name', u.username);
-                showSplash(true);
-                confettiBurst();
-                hideSplash(900);
+            // A new Google account has no profile yet: finish it first
+            if(!u && isGoogleUser(user)){
+                u = await userData;
+                if(!u){ manualAuth = false; hideSplash(); return showProfileSetup(user); }
             }
-            loadUserData();
-            watchTournaments();
-            loadTransactions();
-            loadNotifications();
-            loadChat();
+            openApp(user, u, auto);
         });
     } else {
         if(currentUser) stopListeners();
@@ -1028,8 +1108,33 @@ auth.onAuthStateChanged((user) => {
         if(covered) animateAuth('intro');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('bannedScreen').classList.add('hidden');
+        document.getElementById('profileSetup').classList.add('hidden');
     }
 });
+
+// Opens the app for a logged in user
+function openApp(user, u, auto){
+    currentUser = user;
+    manualAuth = false;
+    remember('dt_logged', '1');
+    resetAuthForm();
+    if(isBanned(u)){ hideSplash(); return showBanned(u); }
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('profileSetup').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('bannedScreen').classList.add('hidden');
+    if(auto){
+        if(u && u.username) remember('dt_name', u.username);
+        showSplash(true);
+        confettiBurst();
+        hideSplash(900);
+    }
+    loadUserData();
+    watchTournaments();
+    loadTransactions();
+    loadNotifications();
+    loadChat();
+}
 
 function isBanned(u){
     return !!u && (u.is_banned === true || u.is_banned === 'true' || u.is_banned === 1 || u.banned === true || u.status === 'banned');
@@ -1259,7 +1364,9 @@ function signup(){
                 wallet_balance: 0, total_played: 0, total_won: 0, total_earned: 0, is_banned: false, created_at: Date.now()
             };
             if(referrer){ record.referred_by = referrer; record.referred_code = refCode; }
-            return db.ref('users/'+cred.user.uid).set(record);
+            record.login_method = 'email';
+            if(signupPhoto) record.photo = signupPhoto; // optional
+            return db.ref('users/'+cred.user.uid).set(record).then(clearSignupPhoto);
         })
     );
 }
@@ -1293,6 +1400,7 @@ function loadUserData(){
             showAvatar(u.photo);
             ensureReferralCode();
             renderInviteTop();
+            document.getElementById('profileMethod').classList.toggle('hidden', u.login_method !== 'google');
         }
     });
     db.ref('settings').once('value').then(snap=>{
@@ -1500,17 +1608,17 @@ const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '')
     if(fromLink && fromLink !== DEFAULT_REF) toggleAuth();
 })();
 
-// Every player gets a code like DEVIL-K7QX. The code to player link is saved in referral_codes.
+// Every player gets their own code that starts with DEVIL-, like DEVIL-K7QX. The code to player link is saved in referral_codes.
+// Codes made earlier (for example from a name) stay valid as links, but the player's own code is the DEVIL one.
 let makingCode = false;
 async function ensureReferralCode(){
-    if(myData.referral_code || makingCode || !currentUser) return;
+    if(!myData.username || /^DEVIL-[A-Z0-9]{4}$/.test(myData.referral_code || '') || makingCode || !currentUser) return;
     makingCode = true;
     try {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        for(let attempt = 0; attempt < 8; attempt++){
+        for(let attempt = 0; attempt < 12; attempt++){
             let code = 'DEVIL-';
             for(let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            if(code === DEFAULT_REF) continue;
             const claim = await db.ref('referral_codes/' + code).transaction(v=> v === null ? currentUser.uid : undefined);
             if(claim.committed){ await db.ref('users/' + currentUser.uid + '/referral_code').set(code); break; }
         }
@@ -1545,8 +1653,253 @@ async function shareRef(){
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
 
+/* ---------- Optional photo at signup, Google login, profile setup, edit profile, match search ---------- */
+function cropSquare(image){
+    const side = Math.min(image.width, image.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 200;
+    canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 200, 200);
+    return canvas.toDataURL('image/jpeg', 0.75);
+}
+function photoFromFile(file){
+    return new Promise((resolve, reject)=>{
+        if(!file || !file.type.startsWith('image/')) return reject(new Error('Please select a photo'));
+        const url = URL.createObjectURL(file), image = new Image();
+        image.onload = ()=>{ try { resolve(cropSquare(image)); } catch(e) { reject(e); } URL.revokeObjectURL(url); };
+        image.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('This photo could not be opened')); };
+        image.src = url;
+    });
+}
+function photoFromUrl(src){
+    return new Promise((resolve, reject)=>{
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.referrerPolicy = 'no-referrer';
+        image.onload = ()=>{ try { resolve(cropSquare(image)); } catch(e) { reject(e); } };
+        image.onerror = ()=> reject(new Error('Could not load the Google photo'));
+        image.src = src;
+    });
+}
+const photoCircle = (photo, icon)=> photo ? `<img src="${photo}" alt="">` : icon;
+
+// Signup photo (optional)
+let signupPhoto = '';
+function drawSignupPhoto(){
+    document.getElementById('signupPhotoCircle').innerHTML = photoCircle(signupPhoto, '<i class="fa-solid fa-camera text-white"></i>');
+    document.getElementById('signupPhotoRemove').classList.toggle('hidden', !signupPhoto);
+}
+async function pickSignupPhoto(input){
+    const file = input.files[0];
+    input.value = '';
+    if(!file) return;
+    try { signupPhoto = await photoFromFile(file); drawSignupPhoto(); }
+    catch(e) { showPopup(e.message, 'error'); }
+}
+function clearSignupPhoto(){ signupPhoto = ''; drawSignupPhoto(); }
+
+// Google login. A new Google account fills the rest of its profile on the next page.
+const isGoogleUser = user => !!user && (user.providerData || []).some(p=> p && p.providerId === 'google.com');
+function googleErrorText(e){
+    const messages = {
+        'auth/operation-not-allowed': 'Google login is not turned on yet. Please sign up with your email for now.',
+        'auth/unauthorized-domain': 'Google login is not allowed on this website address yet. Please sign up with your email for now.',
+        'auth/account-exists-with-different-credential': 'This email already has an account. Login with your email and password.',
+        'auth/user-disabled': 'This account has been disabled.'
+    };
+    return messages[e.code] || authErrorText(e);
+}
+async function googleLogin(){
+    if(manualAuth) return;
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    manualAuth = true;
+    try { await auth.signInWithPopup(provider); }
+    catch(e) {
+        // Some phones and app views block popups: go through a full page redirect instead
+        if(e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment'){
+            try { return await auth.signInWithRedirect(provider); } catch(err) { e = err; }
+        }
+        manualAuth = false;
+        if(e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+        showPopup(googleErrorText(e), 'error');
+    }
+}
+if(auth.getRedirectResult) auth.getRedirectResult().catch(e=>{ if(e.code !== 'auth/no-auth-event') showPopup(googleErrorText(e), 'error'); });
+
+let setupUser = null, setupPhoto = '';
+function drawSetupPhoto(mode){
+    document.getElementById('setupPhotoCircle').innerHTML = photoCircle(setupPhoto, '<i class="fa-solid fa-user text-white text-xl"></i>');
+    document.getElementById('setupGoogle').classList.toggle('on', mode === 'google');
+    document.getElementById('setupUpload').classList.toggle('on', mode === 'upload');
+    document.getElementById('setupNone').classList.toggle('on', mode === 'none');
+}
+function showProfileSetup(user){
+    setupUser = user;
+    setupPhoto = '';
+    ['authScreen', 'mainApp', 'bannedScreen'].forEach(id=> document.getElementById(id).classList.add('hidden'));
+    document.getElementById('profileSetup').classList.remove('hidden');
+    document.getElementById('setupEmail').innerText = user.email || '';
+    document.getElementById('setupGoogle').classList.toggle('hidden', !user.photoURL);
+    document.getElementById('setupRef').value = cleanCode(document.getElementById('signupRef').value) || DEFAULT_REF;
+    resetAuthButton(document.getElementById('setupBtn'), 'Finish');
+    drawSetupPhoto('none');
+}
+async function setupPhotoMode(mode){
+    if(mode === 'none'){ setupPhoto = ''; return drawSetupPhoto('none'); }
+    try {
+        const big = String(setupUser.photoURL || '').replace(/=s\d+-c$/, '=s200-c');
+        setupPhoto = await photoFromUrl(big);
+        drawSetupPhoto('google');
+    } catch(e) {
+        setupPhoto = '';
+        drawSetupPhoto('none');
+        showPopup('Could not load your Google photo. Add a photo instead, or skip it.', 'error');
+    }
+}
+async function pickSetupPhoto(input){
+    const file = input.files[0];
+    input.value = '';
+    if(!file) return;
+    try { setupPhoto = await photoFromFile(file); drawSetupPhoto('upload'); }
+    catch(e) { showPopup(e.message, 'error'); }
+}
+async function finishSetup(){
+    const btn = document.getElementById('setupBtn');
+    if(btn.classList.contains('auth-state')) return;
+    const user = setupUser || auth.currentUser;
+    if(!user) return;
+    const name = document.getElementById('setupName').value.trim();
+    const gameName = document.getElementById('setupGameName').value.trim();
+    const empty = ['setupName', 'setupGameName'].filter(id=> !document.getElementById(id).value.trim());
+    if(empty.length) return invalidInput(btn, 'Finish', empty, 'Please fill in all fields');
+    const refCode = cleanCode(document.getElementById('setupRef').value) || DEFAULT_REF;
+    setAuthButton(btn, 'loading');
+    try {
+        const existing = (await db.ref('users/' + user.uid).once('value')).val();
+        let record = existing;
+        if(!existing){
+            let referrer = '';
+            if(refCode !== DEFAULT_REF){
+                try {
+                    const owner = (await db.ref('referral_codes/' + refCode).once('value')).val();
+                    if(owner && owner !== user.uid) referrer = owner;
+                } catch(e) {}
+                if(!referrer) setTimeout(()=> showPopup('Referral code not found. Your account was created without it.', 'error'), 6000);
+            }
+            record = {
+                username: name, game_username: gameName, email: user.email || '',
+                wallet_balance: 0, total_played: 0, total_won: 0, total_earned: 0, is_banned: false, created_at: Date.now(), login_method: 'google'
+            };
+            if(referrer){ record.referred_by = referrer; record.referred_code = refCode; }
+            if(setupPhoto) record.photo = setupPhoto; // optional
+            await db.ref('users/' + user.uid).set(record);
+        }
+        setAuthButton(btn, 'ok');
+        confettiBurst();
+        await wait(650);
+        resetAuthButton(btn, 'Finish');
+        openApp(user, record, false);
+    } catch(e) {
+        resetAuthButton(btn, 'Finish');
+        showPopup(authErrorText(e), 'error');
+    }
+}
+function cancelSetup(){ auth.signOut(); }
+
+// Edit profile
+function openEditProfile(){
+    document.getElementById('editName').value = myData.username || '';
+    document.getElementById('editGame').value = myData.game_username || '';
+    document.getElementById('editPhotoRemove').classList.toggle('hidden', !isSafePhoto(myData.photo));
+    document.getElementById('editProfileModal').classList.remove('hidden');
+}
+function closeEditProfile(){ document.getElementById('editProfileModal').classList.add('hidden'); }
+function saveProfile(){
+    const name = document.getElementById('editName').value.trim();
+    const game = document.getElementById('editGame').value.trim();
+    if(!name || !game) return showPopup('Please fill in both fields', 'error');
+    db.ref('users/' + currentUser.uid).update({ username: name.slice(0, 30), game_username: game.slice(0, 30) })
+        .then(()=>{ closeEditProfile(); showPopup('Profile updated!', 'success'); })
+        .catch(e=> showPopup('Could not save: ' + e.message, 'error'));
+}
+function removePhoto(){
+    db.ref('users/' + currentUser.uid).update({ photo: null })
+        .then(()=>{ closeEditProfile(); showPopup('Photo removed', 'success'); })
+        .catch(e=> showPopup('Could not remove: ' + e.message, 'error'));
+}
+
+// Search matches and filter by mode
+let tournamentSearch = '', tournamentMode = 'any';
+document.getElementById('matchSearch').addEventListener('input', e=>{
+    tournamentSearch = e.target.value.trim().toLowerCase();
+    if(currentUser) renderActiveTournaments();
+});
+document.getElementById('modeChips').addEventListener('click', e=>{
+    const chip = e.target.closest('[data-mode]');
+    if(!chip) return;
+    tournamentMode = chip.dataset.mode;
+    document.querySelectorAll('#modeChips .mchip').forEach(c=> c.classList.toggle('on', c === chip));
+    if(currentUser) renderActiveTournaments();
+});
+
+// Invite network: friends, then their friends, down to 4 levels. Levels 2 and below show only name, IGN and how many they invited.
+const TREE_MAX_LEVEL = 4, TREE_MAX_QUERIES = 80;
+let treeRun = 0;
+async function loadInviteTree(){
+    const box = document.getElementById('inviteTree');
+    const run = ++treeRun; // a newer load replaces an older one
+    box.innerHTML = '<p class="text-center text-gray-500 text-xs py-6"><i class="fa-solid fa-spinner fa-spin"></i> Loading your network...</p>';
+    const meUid = currentUser.uid;
+    const kids = {};
+    const seen = new Set([meUid]);
+    let frontier = [meUid], queries = 0, truncated = false, failed = false;
+    for(let level = 1; level <= TREE_MAX_LEVEL && frontier.length; level++){
+        const batch = frontier.slice(0, Math.max(0, TREE_MAX_QUERIES - queries));
+        if(batch.length < frontier.length) truncated = true;
+        queries += batch.length;
+        const results = await Promise.all(batch.map(parent=> db.ref('users').orderByChild('referred_by').equalTo(parent).once('value').then(snap=>{
+            const arr = [];
+            snap.forEach(child=>{
+                const u = child.val();
+                if(u && u.referred_by === parent && !seen.has(child.key)){ seen.add(child.key); arr.push({ uid: child.key, u: u }); }
+            });
+            arr.sort((a, b)=> (a.u.created_at || 0) - (b.u.created_at || 0));
+            return [parent, arr];
+        }).catch(()=>{ if(level === 1) failed = true; return [parent, []]; })));
+        const next = [];
+        results.forEach(([parent, arr])=>{ kids[parent] = arr; arr.forEach(x=> next.push(x.uid)); });
+        frontier = next;
+    }
+    if(run !== treeRun) return;
+    if(failed){ box.innerHTML = '<p class="text-center text-red-400 text-xs py-6">Could not load your network.</p>'; return; }
+    const counts = {};
+    const draw = (parent, level)=> (kids[parent] || []).map(entry=>{
+        counts[level] = (counts[level] || 0) + 1;
+        const u = entry.u, sub = kids[entry.uid], n = sub ? sub.length : 0;
+        const deposit = level === 1 ? `<span class="tree-chip" style="color:#34d399">PKR ${Number(u.deposit_total) || 0}</span>` : '';
+        const inner = n ? draw(entry.uid, level + 1) : '';
+        return `<div class="tree-node${level >= 2 && n ? ' collapsed' : ''}">
+            <div class="tree-card${n ? ' has-kids' : ''}"${n ? ' onclick="this.parentNode.classList.toggle(\'collapsed\')"' : ''}>
+                <span class="tree-lvl l${level}">L${level}</span>
+                <div class="min-w-0 flex-1"><p class="font-bold text-sm text-white truncate">${escapeHtml(u.username || 'Player')}</p><p class="text-[11px] text-gray-400 truncate"><i class="fa-solid fa-gamepad"></i> ${escapeHtml(u.game_username || '-')}</p></div>
+                ${deposit}${n ? `<span class="tree-chip">${n} invited</span><i class="fa-solid fa-chevron-down tree-caret"></i>` : ''}
+            </div>
+            ${n ? `<div class="tree-kids">${inner}</div>` : ''}
+        </div>`;
+    }).join('');
+    const body = draw(meUid, 1);
+    const total = Object.values(counts).reduce((a, b)=> a + b, 0);
+    if(!total){ box.innerHTML = '<p class="text-center text-gray-500 text-xs py-6">Nobody in your network yet.</p>'; return; }
+    const summary = Object.keys(counts).map(l=> `<span class="tree-chip">Level ${l}: ${counts[l]}</span>`).join(' ');
+    box.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-1"><span class="tree-chip" style="background:rgba(16,185,129,0.2);color:#34d399">${total} people</span>${summary}</div>
+        <div class="tree-node" style="padding-top:0"><div class="tree-card root"><span class="tree-lvl" style="background:#fff">YOU</span><div class="min-w-0 flex-1"><p class="font-bold text-sm text-white truncate">${escapeHtml(myData.username || 'You')}</p><p class="text-[11px] text-gray-400">${escapeHtml(myData.referral_code || '')}</p></div></div>
+        <div class="tree-kids">${body}</div></div>
+        ${truncated ? '<p class="text-center text-[10px] text-gray-500 mt-2">Your network is big, so only the first part is shown.</p>' : ''}`;
+}
+
 function loadInvitees(){
     renderInviteTop();
+    loadInviteTree();
     const uid = currentUser.uid;
     db.ref('users').orderByChild('referred_by').equalTo(uid).once('value').then(snap=>{
         const list = [];
@@ -1935,6 +2288,8 @@ function renderActiveTournaments(){
             const joined = t.participants && t.participants[currentUser.uid];
             if(tournamentFilter === 'joined' && !joined) return;
             if((tournamentFilter === 'live' || tournamentFilter === 'upcoming') && status !== tournamentFilter) return;
+            if(tournamentMode !== 'any' && modeOf(t) !== tournamentMode) return;
+            if(tournamentSearch && !String(t.title || '').toLowerCase().includes(tournamentSearch)) return;
 
             const players = Number(t.current_players) || 0;
             const max = Number(t.max_players) || 0;
