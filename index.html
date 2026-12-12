@@ -521,6 +521,21 @@ body { padding-bottom: 110px !important; }
 .seg3 button.on { background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; border-color: transparent; }
 .mchip { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #9ca3af; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
 .mchip.on { color: #fff; background: rgba(59,130,246,0.35); border-color: rgba(59,130,246,0.6); }
+/* More motion */
+button:not(:disabled):active { transform: scale(0.97); }
+button[onclick^="joinTournament"] { position: relative; overflow: hidden; }
+button[onclick^="joinTournament"]::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent); transform: skewX(-20deg); animation: shine 3.4s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+#tournamentList.stagger > * { animation: fadeUp 0.5s ease backwards; }
+#tournamentList.stagger > *:nth-child(2) { animation-delay: 0.08s; } #tournamentList.stagger > *:nth-child(3) { animation-delay: 0.16s; }
+#tournamentList.stagger > *:nth-child(4) { animation-delay: 0.24s; } #tournamentList.stagger > *:nth-child(n+5) { animation-delay: 0.32s; }
+.t-share { flex: none; align-self: flex-start; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; background: rgba(255,255,255,0.14); }
+.to-top { position: fixed; left: 16px; bottom: 96px; z-index: 40; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #dc2626, #ea580c); box-shadow: 0 6px 18px rgba(234,88,12,0.5); opacity: 0; transform: translateY(20px) scale(0.8); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+    button[onclick^="joinTournament"]::after, #tournamentList.stagger > * { animation: none; }
+    .to-top { transition: none; }
+}
 #signupRef.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 #redeemInput.input-error { border-color: #ef4444; animation: shake 0.45s ease; }
 </style>
@@ -943,6 +958,8 @@ body { padding-bottom: 110px !important; }
         <div class="grid grid-cols-2 gap-3"><button onclick="closeJoinModal()" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl font-bold text-sm text-gray-300 transition">Cancel</button><button id="joinBtn" onclick="confirmJoin()" class="auth-btn bg-emerald-600 hover:bg-emerald-500 p-3 rounded-xl font-bold text-sm transition shadow-lg shadow-emerald-600/30">Pay & Join</button></div>
     </div>
 </div>
+
+<button id="toTop" class="to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Back to top"><i class="fa-solid fa-chevron-up"></i></button>
 
 <!-- Edit profile -->
 <div id="editProfileModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
@@ -1464,6 +1481,7 @@ function toast(text){
     const box = document.getElementById('toast');
     box.innerText = text;
     box.classList.add('show');
+    if(navigator.vibrate) navigator.vibrate(20);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(()=> box.classList.remove('show'), 1800);
 }
@@ -1534,6 +1552,7 @@ function showPage(event, page){
     if(page=='myTournaments') renderTournaments();
     if(page=='notifications') markNotificationsRead();
     if(page=='invite') loadInvitees();
+    if(page=='home') staggerList();
 }
 
 // Swipe left/right to change tabs
@@ -1826,6 +1845,34 @@ function removePhoto(){
     db.ref('users/' + currentUser.uid).update({ photo: null })
         .then(()=>{ closeEditProfile(); showPopup('Photo removed', 'success'); })
         .catch(e=> showPopup('Could not remove: ' + e.message, 'error'));
+}
+
+// Cards slide in one after another when the Home tab opens
+let staggerTimer = null;
+function staggerList(){
+    const list = document.getElementById('tournamentList');
+    list.classList.remove('stagger');
+    void list.offsetWidth;
+    list.classList.add('stagger');
+    clearTimeout(staggerTimer);
+    staggerTimer = setTimeout(()=> list.classList.remove('stagger'), 1200);
+}
+staggerList();
+// Back to top button appears after scrolling down
+window.addEventListener('scroll', ()=> document.getElementById('toTop').classList.toggle('show', window.scrollY > 500), { passive: true });
+// Share one match, with the player's own referral link
+async function shareMatch(tid){
+    const t = allTournaments[tid];
+    if(!t) return;
+    const start = parseTime(t.start_time);
+    const reward = t.reward_type === 'perkill' ? 'PKR ' + (t.per_kill_amount || 0) + ' per kill' : 'prize pool PKR ' + (t.prize_pool || Object.values(t.custom_positions || {}).reduce((sum, v)=> sum + (Number(v) || 0), 0));
+    const link = refLink();
+    const text = 'Join "' + t.title + '" on Devil Tournament. Entry PKR ' + (t.entry_fee || 0) + ', ' + reward + '.' + (start ? ' Starts ' + new Date(start).toLocaleString('en-PK', {dateStyle: 'medium', timeStyle: 'short'}) + '.' : '') + (myData.referral_code ? ' Use my code ' + myData.referral_code + '.' : '') + (link ? ' ' + link : '');
+    if(navigator.share){
+        try { await navigator.share({ title: t.title, text: text }); return; }
+        catch(e){ if(e.name === 'AbortError') return; }
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
 
 // Search matches and filter by mode
@@ -2320,6 +2367,7 @@ function renderActiveTournaments(){
                     <div class="t-icon"><i class="fa-solid fa-crosshairs"></i></div>
                     <div class="min-w-0"><h3 class="t-title">${escapeHtml(t.title)}</h3><p class="t-game">${escapeHtml(t.game)} <span class="mode-tag">${modeOf(t).toUpperCase()}</span></p></div>
                     <span class="t-badge">${escapeHtml(status)}</span>
+                    <button class="t-share" onclick="shareMatch('${escapeHtml(key)}')" aria-label="Share this match"><i class="fa-solid fa-share-nodes"></i></button>
                 </div>
                 <div class="t-body">
                     <div class="t-tiles">
