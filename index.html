@@ -521,6 +521,16 @@ body { padding-bottom: 110px !important; }
 .seg3 button.on { background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; border-color: transparent; }
 .mchip { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #9ca3af; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
 .mchip.on { color: #fff; background: rgba(59,130,246,0.35); border-color: rgba(59,130,246,0.6); }
+/* FAQ and win rate */
+.faq { border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); overflow: hidden; }
+.faq summary { list-style: none; cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary i { flex: none; font-size: 10px; color: #9ca3af; transition: transform 0.25s; }
+.faq[open] summary i { transform: rotate(180deg); }
+.faq p { padding: 0 14px 14px; font-size: 12px; line-height: 1.6; color: #cbd5e1; animation: fadeUp 0.3s ease; }
+.win-card { padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+.win-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 8px; }
+.win-bar div { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 1s ease; }
 /* More motion */
 button:not(:disabled):active { transform: scale(0.97); }
 button[onclick^="joinTournament"] { position: relative; overflow: hidden; }
@@ -805,8 +815,13 @@ button[onclick^="joinTournament"]::after { content: ''; position: absolute; top:
                 <div class="stat-box" style="--c:245,158,11"><i class="fa-solid fa-trophy"></i><p class="stat-value" id="totalWon">0</p><p class="stat-label">Won</p></div>
                 <div class="stat-box" style="--c:59,130,246"><i class="fa-solid fa-coins"></i><p class="stat-value" id="totalEarned">PKR 0</p><p class="stat-label">Earned</p></div>
             </div>
+            <div id="winRate"></div>
             <div id="levelBox"></div>
             <button onclick="shareApp()" class="share-btn"><i class="fa-solid fa-share-nodes"></i> Invite Friends</button>
+            <div class="glass-card p-5 rounded-3xl border border-white/10">
+                <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-sky-400"></i> Help & FAQ</h3>
+                <div id="faqBox" class="space-y-2"></div>
+            </div>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-headset text-orange-400"></i> Help & Support</h3>
                 <p class="text-xs text-gray-400 mb-4">Contact us for any deposit, withdrawal or tournament issue.</p>
@@ -1847,6 +1862,27 @@ function removePhoto(){
         .catch(e=> showPopup('Could not remove: ' + e.message, 'error'));
 }
 
+// Help questions, with the real limits from this app
+const FAQ = [
+    ['How do I join a match?', 'Open Home, tap Join Now on a match, enter your in-game name, accept the rules and tap Pay and Join. In Duo and Squad matches you can create your own team or join a friend\'s team.'],
+    ['How do I add money?', 'Go to Wallet and tap Deposit. The minimum deposit is PKR ' + MIN_DEPOSIT + '. Send the money to the Easypaisa or JazzCash number shown there, then enter the transaction ID and upload your receipt. The admin approves it after checking.'],
+    ['How do I withdraw?', 'Go to Wallet and tap Withdraw. The minimum withdrawal is PKR ' + MIN_WITHDRAW + '. To withdraw, you must first win at least ' + Math.round(WAGER_RATE * 100) + '% of your total deposits in tournaments. For example, after depositing PKR 100, earn PKR ' + Math.round(100 * WAGER_RATE) + ' from matches.'],
+    ['Where are the Room ID and password?', 'When the admin shares them, they appear in the Joined tab under your match, and you also get a notification.'],
+    ['How does the referral bonus work?', 'Share your DEVIL code from the Invite tab. When a friend signs up with it and their approved deposits reach PKR ' + REF_MIN_DEPOSIT + ', you get PKR ' + REF_BONUS + '. Only direct friends earn you the bonus.'],
+    ['What is a redeem code?', 'Sometimes the admin shares a code in the community. Type it in the Invite tab and the amount is added to your wallet. Each code can be used once per player and may expire.'],
+    ['Something went wrong. Who can help?', 'Use Live Chat or WhatsApp in the Help and Support box below.']
+];
+document.getElementById('faqBox').innerHTML = FAQ.map(([q, a])=> `<details class="faq"><summary>${escapeHtml(q)}<i class="fa-solid fa-chevron-down"></i></summary><p>${escapeHtml(a)}</p></details>`).join('');
+// Share of joined matches that were won
+function renderWinRate(played, won){
+    const rate = played ? Math.min(100, Math.round(won / played * 100)) : 0;
+    const box = document.getElementById('winRate');
+    if(!box.firstChild) box.innerHTML = '<div class="win-card"><div class="flex items-center justify-between text-xs"><span class="font-bold text-white"><i class="fa-solid fa-chart-line text-emerald-400"></i> Win Rate</span><b id="winRateText" class="text-emerald-400"></b></div><div class="win-bar"><div id="winRateBar"></div></div></div>';
+    document.getElementById('winRateText').innerText = played ? rate + '% (' + won + ' of ' + played + ')' : 'No matches yet';
+    requestAnimationFrame(()=> document.getElementById('winRateBar').style.width = rate + '%');
+}
+renderWinRate(0, 0);
+
 // Cards slide in one after another when the Home tab opens
 let staggerTimer = null;
 function staggerList(){
@@ -2267,6 +2303,7 @@ function updateWinStats(){
     earnedTotal = earned;
     refreshWager();
     countTo('totalWon', won);
+    renderWinRate(Math.max(list.length, Number(myData.total_played) || 0), won);
     countTo('totalEarned', earned, v => 'PKR ' + Math.round(v));
     if(Object.keys(updates).length){
         db.ref('users/'+uid).update(updates).catch(e=>console.error('Result save error:', e));
