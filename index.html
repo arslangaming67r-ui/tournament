@@ -453,6 +453,26 @@ body { padding-bottom: 110px !important; }
 @keyframes spotGlow { 50% { box-shadow: 0 0 30px rgba(245,158,11,0.55); } }
 @keyframes pulseBtn { 50% { transform: scale(1.03); } }
 @keyframes levelFill { from { width: 0; } }
+/* ===== Achievements and day streak ===== */
+.ach { padding: 16px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); }
+.ach-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; font-weight: 800; color: #fff; }
+.ach-top .streak { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 11px; background: rgba(249,115,22,0.18); color: #fb923c; }
+.ach-top .streak i { animation: promoBounce 1.4s ease-in-out infinite; }
+.ach-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ach-item { position: relative; overflow: hidden; padding: 12px 6px; border-radius: 16px; text-align: center; font-size: 10px; font-weight: 700; color: #6b7280; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); }
+.ach-item i { display: block; font-size: 1.4rem; margin-bottom: 6px; }
+.ach-item.on { color: #fff; border-color: var(--c); background: rgba(255,255,255,0.07); animation: achPop 0.5s ease backwards; animation-delay: var(--d); }
+.ach-item.on i { color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+.ach-item.on::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.25), transparent); animation: achShine 3.5s ease-in-out infinite; animation-delay: var(--d); }
+.ach-note { margin: -4px 0 12px; font-size: 11px; color: #9ca3af; } .ach-note b { color: #34d399; }
+.ach-item em { display: block; margin-top: 6px; font-style: normal; font-size: 10px; font-weight: 900; color: #fbbf24; }
+.ach-item.big { border-color: rgba(251,191,36,0.6); box-shadow: 0 0 14px rgba(251,191,36,0.25); }
+.ach-item.big em { font-size: 12px; }
+.ach-item small { display: block; margin-top: 2px; font-size: 9px; font-weight: 600; color: #9ca3af; }
+@keyframes achPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes achShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .ach-item, .ach-item::after, .ach-top .streak i { animation: none !important; } }
+
 
 /* ===== Squads ===== */
 .mode-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 9px; font-weight: 900; color: #fff; background: #4f46e5; }
@@ -817,6 +837,7 @@ button[onclick^="joinTournament"]::after { content: ''; position: absolute; top:
             </div>
             <div id="winRate"></div>
             <div id="levelBox"></div>
+            <div id="badgeBox"></div>
             <button onclick="shareApp()" class="share-btn"><i class="fa-solid fa-share-nodes"></i> Invite Friends</button>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-sky-400"></i> Help & FAQ</h3>
@@ -2507,6 +2528,63 @@ function renderLevel(joined){
         <div class="level-top"><i class="fa-solid ${icon}" style="color:${color}"></i><div><small>Player Level</small><b style="color:${color}">${name}</b></div></div>
         <div class="level-bar"><div style="width:${Math.max(percent, 4)}%;background:${color}"></div></div>
         <p>${next ? `Join ${need} more ${need === 1 ? 'match' : 'matches'} to reach ${next[1]}` : 'You have reached the highest level'}</p>
+    </div>`);
+    renderBadges(joined);
+}
+
+
+// ---------- Achievements and day streak ----------
+const BADGES = [
+    ['first_join', 'First Join', 'Join a match', 'fa-flag-checkered', '#38bdf8', s=> s.joined >= 1, 5],
+    ['matches_5', '5 Matches', 'Join 5 matches', 'fa-fire', '#fb923c', s=> s.joined >= 5, 5],
+    ['matches_25', '25 Matches', 'Join 25 matches', 'fa-fire-flame-curved', '#f97316', s=> s.joined >= 25, 50],
+    ['first_win', 'First Win', 'Win a match', 'fa-trophy', '#fbbf24', s=> s.won >= 1, 5],
+    ['wins_5', '5 Wins', 'Win 5 matches', 'fa-crown', '#facc15', s=> s.won >= 5, 5],
+    ['earner', 'Earner', 'Earn PKR 1000', 'fa-sack-dollar', '#34d399', s=> s.earned >= 1000, 5],
+    ['depositor', 'Depositor', 'Make a deposit', 'fa-wallet', '#60a5fa', s=> s.deposit > 0, 5],
+    ['recruiter', 'Recruiter', 'Earn a referral bonus', 'fa-user-group', '#c084fc', s=> s.ref > 0, 5],
+    ['profile_pro', 'Profile Pro', 'Add a profile photo', 'fa-camera', '#f472b6', s=> s.photo, 5]
+];
+// Each badge pays its bonus once. The claim flag is set with a transaction so it can never pay twice.
+const claiming = new Set();
+function claimBadge(b){
+    if(!currentUser || claiming.has(b[0])) return;
+    claiming.add(b[0]);
+    const uid = currentUser.uid;
+    db.ref('users/' + uid + '/ach_claimed/' + b[0]).transaction(cur=> cur ? undefined : true).then(res=>{
+        if(!res.committed) return;
+        const updates = {};
+        updates['users/' + uid + '/wallet_balance'] = firebase.database.ServerValue.increment(b[6]);
+        const key = db.ref('notifications/' + uid).push().key;
+        updates['notifications/' + uid + '/' + key] = { title: 'Achievement unlocked: ' + b[1], message: 'You earned a bonus of PKR ' + b[6] + ' for "' + b[1] + '". It has been added to your wallet.', type: 'general', read: false, created_at: Date.now() };
+        return db.ref().update(updates).then(()=>{ confettiBurst(); toast('Achievement unlocked! +PKR ' + b[6]); });
+    }).catch(()=>{}).finally(()=> claiming.delete(b[0]));
+}
+function dayStreak(){
+    try {
+        const today = new Date().toDateString(), yest = new Date(Date.now() - 86400000).toDateString();
+        const saved = JSON.parse(localStorage.getItem('dt_streak') || 'null') || { last: '', n: 0 };
+        if(saved.last !== today){
+            saved.n = saved.last === yest ? saved.n + 1 : 1;
+            saved.last = today;
+            localStorage.setItem('dt_streak', JSON.stringify(saved));
+        }
+        return saved.n;
+    } catch(e){ return 1; }
+}
+function renderBadges(joined){
+    const m = myData || {};
+    const s = { joined: joined, won: Number(m.total_won) || 0, earned: Number(m.total_earned) || 0, deposit: Number(m.deposit_total) || 0, ref: Number(m.referral_earned) || 0, photo: !!m.photo };
+    const done = BADGES.map(b=> b[5](s));
+    const claimed = m.ach_claimed || {};
+    BADGES.forEach((b, i)=>{ if(done[i] && !claimed[b[0]]) claimBadge(b); });
+    const count = done.filter(Boolean).length;
+    const total = BADGES.reduce((sum, b, i)=> sum + (done[i] ? b[6] : 0), 0);
+    const n = dayStreak();
+    setList('badgeBox', `<div class="ach">
+        <div class="ach-top"><span><i class="fa-solid fa-award" style="color:#fbbf24"></i> Achievements ${count}/${BADGES.length}</span><span class="streak"><i class="fa-solid fa-fire"></i>${n} day${n === 1 ? '' : 's'} streak</span></div>
+        <p class="ach-note">Every achievement pays PKR 5. The hardest one pays PKR 50. Bonus earned so far: <b>PKR ${total}</b></p>
+        <div class="ach-grid">${BADGES.map((b, i)=>`<div class="ach-item${done[i] ? ' on' : ''}${b[6] >= 50 ? ' big' : ''}" style="--c:${b[4]};--d:${i * 0.07}s"><i class="fa-solid ${done[i] ? b[3] : 'fa-lock'}"></i>${b[1]}<small>${b[2]}</small><em>${done[i] ? 'Got PKR ' + b[6] : '+PKR ' + b[6]}</em></div>`).join('')}</div>
     </div>`);
 }
 
