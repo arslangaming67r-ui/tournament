@@ -453,6 +453,29 @@ body { padding-bottom: 110px !important; }
 @keyframes spotGlow { 50% { box-shadow: 0 0 30px rgba(245,158,11,0.55); } }
 @keyframes pulseBtn { 50% { transform: scale(1.03); } }
 @keyframes levelFill { from { width: 0; } }
+/* ===== Devil Helper ===== */
+.helper-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; color: #fff; border: 1px solid rgba(56,189,248,0.35); background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(99,102,241,0.16)); }
+.helper-card b { display: block; font-size: 14px; } .helper-card small { display: block; font-size: 11px; color: #9ca3af; font-weight: 500; }
+.helper-ico { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 14px; font-size: 1.1rem; background: linear-gradient(135deg, #0ea5e9, #6366f1); box-shadow: 0 0 16px rgba(14,165,233,0.5); }
+.helper-sheet { display: flex; flex-direction: column; max-height: 85vh; padding: 14px; animation: slideDown 0.3s ease; }
+.helper-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.helper-head b { display: block; font-size: 14px; } .helper-head small { font-size: 11px; color: #34d399; }
+.helper-log { flex: 1; min-height: 160px; overflow-y: auto; padding: 12px 2px; display: flex; flex-direction: column; gap: 8px; }
+.hmsg { max-width: 88%; padding: 10px 12px; border-radius: 16px; font-size: 13px; line-height: 1.45; animation: achPop 0.25s ease; white-space: pre-line; }
+.hmsg.bot { align-self: flex-start; background: rgba(255,255,255,0.08); border-bottom-left-radius: 4px; }
+.hmsg.me { align-self: flex-end; background: linear-gradient(135deg, #ea580c, #dc2626); border-bottom-right-radius: 4px; }
+.hmsg .hact { display: inline-block; margin: 8px 6px 0 0; padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; background: rgba(14,165,233,0.2); color: #7dd3fc; }
+.helper-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; }
+.helper-chips button { flex: none; padding: 7px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #e5e7eb; background: rgba(255,255,255,0.08); }
+.helper-form { display: flex; gap: 8px; align-items: center; }
+.helper-send { flex: none; width: 44px; height: 44px; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+
+.ff-row { display: flex; gap: 8px; margin-top: 12px; }
+.ff-btn { flex: 1; padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #f97316, #dc2626); box-shadow: 0 0 18px rgba(249,115,22,0.45); animation: ffPulse 2s ease-in-out infinite; }
+.ff-btn.max { flex: 0 0 auto; padding: 12px 14px; font-size: 11px; background: rgba(255,255,255,0.1); box-shadow: none; animation: none; }
+@keyframes ffPulse { 0%, 100% { box-shadow: 0 0 10px rgba(249,115,22,0.35); } 50% { box-shadow: 0 0 24px rgba(249,115,22,0.75); } }
+@media (prefers-reduced-motion: reduce) { .ff-btn { animation: none; } }
+
 /* ===== Achievements and day streak ===== */
 .ach { padding: 16px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); }
 .ach-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; font-weight: 800; color: #fff; }
@@ -839,6 +862,7 @@ button[onclick^="joinTournament"]::after { content: ''; position: absolute; top:
             <div id="levelBox"></div>
             <div id="badgeBox"></div>
             <button onclick="shareApp()" class="share-btn"><i class="fa-solid fa-share-nodes"></i> Invite Friends</button>
+            <button onclick="openHelper()" class="helper-card"><span class="helper-ico"><i class="fa-solid fa-headset"></i></span><span class="grow text-left"><b>Ask Devil Helper</b><small>Quick answers about deposits, matches, withdrawals and more</small></span><i class="fa-solid fa-chevron-right"></i></button>
             <div class="glass-card p-5 rounded-3xl border border-white/10">
                 <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-sky-400"></i> Help & FAQ</h3>
                 <div id="faqBox" class="space-y-2"></div>
@@ -998,6 +1022,14 @@ button[onclick^="joinTournament"]::after { content: ''; position: absolute; top:
 <button id="toTop" class="to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Back to top"><i class="fa-solid fa-chevron-up"></i></button>
 
 <!-- Edit profile -->
+<div id="helperModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center z-50" onclick="if(event.target===this) closeHelper()">
+    <div class="helper-sheet glass-card rounded-t-3xl sm:rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
+        <div class="helper-head"><span class="helper-ico"><i class="fa-solid fa-headset"></i></span><div class="grow"><b>Devil Helper</b><small>Instant answers, 24/7</small></div><button onclick="closeHelper()" aria-label="Close" class="p-2 text-gray-400"><i class="fa-solid fa-xmark"></i></button></div>
+        <div id="helperLog" class="helper-log"></div>
+        <div id="helperChips" class="helper-chips"></div>
+        <form onsubmit="return askHelper(event)" class="helper-form"><input id="helperInput" type="text" maxlength="120" autocomplete="off" placeholder="Type your question..." class="w-full p-3 bg-black/60 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-orange-500"><button type="submit" aria-label="Send" class="helper-send"><i class="fa-solid fa-paper-plane"></i></button></form>
+    </div>
+</div>
 <div id="editProfileModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="glass-card p-6 rounded-3xl max-w-md w-full border border-white/10 shadow-2xl">
         <h2 class="text-lg font-bold mb-4 text-orange-400 flex items-center gap-2"><i class="fa-solid fa-pen"></i> Edit Profile</h2>
@@ -2133,6 +2165,7 @@ function loadNotifications(){
                             <p class="font-bold text-sm ${notif.read?'text-gray-300':'text-white'}">${escapeHtml(notif.title)}</p>
                             <p class="text-xs text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
                             <p class="text-[10px] text-gray-500 mt-2">${new Date(notif.created_at).toLocaleString('en-PK')}</p>
+                            ${notif.type=='room_details' ? ffButtons() : ''}
                         </div>
                         ${!notif.read? '<span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>' : ''}
                     </div>
@@ -2354,7 +2387,23 @@ function roomBox(t){
     }
     if(!roomId && !roomPass) return note('The admin has not added the Room ID & Password yet.');
     const field = (label, value) => `<div class="pay-row mt-2"><p class="text-white">${label}: <span class="font-mono bg-black px-2 py-0.5 rounded text-amber-400 select-all">${escapeHtml(value || '-')}</span></p>${value ? `<button class="copy-btn" data-copy="${escapeHtml(value)}"><i class="fa-solid fa-copy"></i> Copy</button>` : ''}</div>`;
-    return `<div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl mb-3 text-xs"><p class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-key"></i> Room Credentials:</p>${field('Room ID', roomId)}${field('Password', roomPass)}</div>`;
+    return `<div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl mb-3 text-xs"><p class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-key"></i> Room Credentials:</p>${field('Room ID', roomId)}${field('Password', roomPass)}${ffButtons()}</div>`;
+}
+
+
+// Opens the Free Fire app (or its store page when it is not installed)
+function ffButtons(){
+    return `<div class="ff-row"><button type="button" class="ff-btn" onclick="openFreeFire(event, false)"><i class="fa-solid fa-gamepad"></i> Go to Free Fire</button><button type="button" class="ff-btn max" onclick="openFreeFire(event, true)">Free Fire MAX</button></div>`;
+}
+function openFreeFire(e, max){
+    if(e){ e.stopPropagation(); e.preventDefault(); }
+    const pkg = max ? 'com.dts.freefiremax' : 'com.dts.freefireth';
+    const play = 'https://play.google.com/store/apps/details?id=' + pkg;
+    const ua = navigator.userAgent || '';
+    toast('Opening ' + (max ? 'Free Fire MAX' : 'Free Fire') + '...');
+    if(/android/i.test(ua)) location.href = 'intent://#Intent;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+    else if(/iphone|ipad|ipod/i.test(ua)) location.href = 'https://apps.apple.com/app/id1300146617';
+    else window.open(play, '_blank');
 }
 
 let tournamentFilter = 'all';
@@ -2586,6 +2635,94 @@ function renderBadges(joined){
         <p class="ach-note">Every achievement pays PKR 5. The hardest one pays PKR 50. Bonus earned so far: <b>PKR ${total}</b></p>
         <div class="ach-grid">${BADGES.map((b, i)=>`<div class="ach-item${done[i] ? ' on' : ''}${b[6] >= 50 ? ' big' : ''}" style="--c:${b[4]};--d:${i * 0.07}s"><i class="fa-solid ${done[i] ? b[3] : 'fa-lock'}"></i>${b[1]}<small>${b[2]}</small><em>${done[i] ? 'Got PKR ' + b[6] : '+PKR ' + b[6]}</em></div>`).join('')}</div>
     </div>`);
+}
+
+
+// ---------- Devil Helper: instant answers to small questions ----------
+const HELP_TOPICS = [
+    { k: ['deposit', 'add money', 'add cash', 'recharge', 'paisa daal', 'paise daal', 'jama', 'easypaisa', 'jazzcash'],
+      a: ()=> 'To add money: open Wallet, tap Deposit, send the amount to the shown account, then enter your Transaction ID and upload the receipt photo.\nMinimum deposit is PKR ' + MIN_DEPOSIT + '. The admin approves it and the money reaches your wallet.', go: [['Open Wallet', 'wallet']] },
+    { k: ['withdraw', 'cash out', 'nikal', 'payout', 'paise lene', 'paisay lene'],
+      a: ()=> 'Minimum withdrawal is PKR ' + MIN_WITHDRAW + '. Open Wallet, tap Withdraw, enter your account details and the amount.\nTo protect the app from misuse you must also earn ' + Math.round(WAGER_RATE * 100) + '% of your total deposits from matches before withdrawing.', go: [['Open Wallet', 'wallet']] },
+    { k: ['balance', 'wallet', 'kitne paise', 'mere paise', 'how much money'],
+      a: ()=> 'Your wallet balance is PKR ' + (Number(myData.wallet_balance) || 0) + '.', go: [['Open Wallet', 'wallet']] },
+    { k: ['join', 'register match', 'enter match', 'kaise khel', 'match join', 'shamil'],
+      a: ()=> 'To join: open Home, pick a match and tap Join Now. Enter your Free Fire name, accept the rules and confirm. The entry fee is taken from your wallet, so make sure you have enough balance.', go: [['Open Home', 'home']] },
+    { k: ['room', 'password', 'id pass', 'custom room', 'room id'],
+      a: ()=> 'The Room ID and password appear in the Joined tab under your match about 10 minutes before it starts, and you also get a notification. Then tap "Go to Free Fire" and enter the room.', go: [['Open Joined', 'myTournaments']] },
+    { k: ['refund', 'wapas', 'cancel', 'cancelled', 'delete match'],
+      a: ()=> 'If the admin cancels a match before sharing the Room ID, every player gets the full entry fee back automatically, and you get a notification. After the Room ID is shared there is no refund.' },
+    { k: ['prize', 'win', 'jeet', 'reward', 'winning', 'inaam'],
+      a: ()=> 'Prizes are added to your wallet by the admin after the match results are checked. You can see your wins in Profile and your history under Joined.', go: [['Open Profile', 'profile']] },
+    { k: ['refer', 'invite', 'friend', 'dost', 'bonus code', 'devil-'],
+      a: ()=> 'Share your invite code ' + (myData.referral_code || 'DEVIL-XXXX') + '. When your friend deposits PKR ' + REF_MIN_DEPOSIT + ' in total, you get PKR ' + REF_BONUS + '. You can see everything in the Invite tab.', go: [['Open Invite', 'invite']] },
+    { k: ['redeem', 'promo', 'coupon', 'gift code'],
+      a: ()=> 'Open Wallet and enter your code in the Redeem box. Each code works only once per player and some expire, so use them fast.', go: [['Open Wallet', 'wallet']] },
+    { k: ['password reset', 'forgot', 'reset', 'bhool', 'login', 'sign in'],
+      a: ()=> 'On the login page tap "Forgot password" and enter your email. We send a reset link to it. Check the spam folder too.' },
+    { k: ['photo', 'picture', 'profile', 'name change', 'username', 'ign', 'edit'],
+      a: ()=> 'Open Profile and tap Edit Profile to change your name, in-game name or photo.', go: [['Open Profile', 'profile']] },
+    { k: ['achievement', 'badge', 'streak', 'level'],
+      a: ()=> 'Achievements are in Profile. Each one pays PKR 5, and the hardest one (25 matches) pays PKR 50. The bonus is added to your wallet automatically.', go: [['Open Profile', 'profile']] },
+    { k: ['hack', 'cheat', 'ban', 'banned', 'rules', 'rule'],
+      a: ()=> 'Hacks, panels, teaming and multiple accounts are not allowed. Rule breakers lose their entry fee and prizes and can be banned. Read the full rules before joining a match.' },
+    { k: ['late', 'miss', 'time', 'when start', 'kab'],
+      a: ()=> 'Each match card shows a live countdown to the start. Join the room on time, because late players cannot get a refund or a new room.' },
+    { k: ['pending', 'not received', 'not added', 'paise nahi', 'deposit nahi', 'approve', 'approved', 'receipt'],
+      a: ()=> 'A deposit stays Pending until the admin checks your transaction ID and receipt. This usually takes a short while. Make sure the transaction ID is correct and the receipt photo is clear. If it is still pending after a long time, tap Chat with Admin and send your transaction ID.', go: [['Open Wallet', 'wallet']] },
+    { k: ['solo', 'duo', 'squad', 'team', 'partner', 'teammate'],
+      a: ()=> 'In Duo and Squad matches, tap Join Now, then create your own team or join a friend\'s team. The admin sets the total number of teams for each match.' },
+    { k: ['free fire', 'open game', 'game kholna', 'ff max', 'open ff'],
+      a: ()=> 'When the Room ID and password are shown under your match in the Joined tab, tap "Go to Free Fire" below them. It opens the game, then join the custom room with the ID and password.', go: [['Open Joined', 'myTournaments']] },
+    { k: ['contact', 'whatsapp', 'support', 'admin', 'help', 'complaint', 'shikayat'],
+      a: ()=> 'You can chat with the admin using the blue chat button, or message on WhatsApp 0331 5280694.' },
+    { k: ['entry fee', 'free match', 'kitni fee', 'price'],
+      a: ()=> 'Every match card shows its entry fee. The fee is taken from your wallet when you join. Free matches cost nothing.' },
+    { k: ['google', 'gmail', 'google login'],
+      a: ()=> 'You can sign in with your Google account on the login page. After you pick the account you stay signed in, so you do not need to log in again.' },
+];
+const HELP_CHIPS = ['How to deposit', 'Deposit pending', 'How to withdraw', 'My balance', 'How to join', 'Room ID', 'Open Free Fire', 'Refund', 'Invite friends'];
+function helperAdd(kind, html){
+    const log = document.getElementById('helperLog');
+    const d = document.createElement('div'); d.className = 'hmsg ' + kind; d.innerHTML = html;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function helperGo(page){
+    closeHelper();
+    const btn = document.querySelector('button.tab-btn[onclick*="\'' + page + '\'"]');
+    if(btn) btn.click();
+}
+function helperAnswer(text){
+    const q = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9\- ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    let best = null, bestScore = 0;
+    HELP_TOPICS.forEach(t=>{
+        const score = t.k.reduce((n, w)=> n + (q.includes(w) ? w.length : 0), 0);
+        if(score > bestScore){ best = t; bestScore = score; }
+    });
+    if(!best) return escapeHtml('I could not find an answer for that. Tap Chat with Admin and our team will help you.') + '<br><span class="hact" onclick="closeHelper();openChat()">Chat with Admin</span>';
+    const acts = (best.go || []).map(g=> `<span class="hact" onclick="helperGo('${g[1]}')">${g[0]}</span>`).join('');
+    return escapeHtml(best.a()) + (acts ? '<br>' + acts : '');
+}
+function openHelper(){
+    const log = document.getElementById('helperLog');
+    if(!log.firstChild){
+        helperAdd('bot', 'Hi ' + escapeHtml(myData.username || 'player') + '! I can answer small questions right away. Pick one below or type your own.');
+        document.getElementById('helperChips').innerHTML = HELP_CHIPS.map(c=> `<button type="button" onclick="helperAsk(this.textContent)">${c}</button>`).join('');
+    }
+    document.getElementById('helperModal').classList.remove('hidden');
+}
+function closeHelper(){ document.getElementById('helperModal').classList.add('hidden'); }
+function helperAsk(text){
+    helperAdd('me', escapeHtml(text));
+    setTimeout(()=> helperAdd('bot', helperAnswer(text)), 350);
+}
+function askHelper(e){
+    e.preventDefault();
+    const input = document.getElementById('helperInput');
+    const text = input.value.trim();
+    if(text) helperAsk(text);
+    input.value = '';
+    return false;
 }
 
 // ---------- Share the app ----------
