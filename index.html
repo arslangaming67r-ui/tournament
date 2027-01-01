@@ -350,6 +350,15 @@ body { padding-bottom: 110px !important; }
 .chat-head .ck-hb { margin-left: auto; display: flex; gap: 8px; } .chat-head .ck-hb button { margin-left: 0; }
 #chatMessages { padding: 12px; }
 /* ===== Chat Kit (files, voice, copy, reply, emoji) ===== */
+.ck-search { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.07); animation: ckSlide .2s ease; }
+.ck-search input { flex: 1; min-width: 0; width: auto; margin: 0; padding: 4px 0; background: none; border: 0; outline: none; color: #fff; font-size: 14px; }
+.ck-search span { font-size: 11px; opacity: .7; white-space: nowrap; } .ck-search button { opacity: .75; min-width: 28px; min-height: 28px; }
+.ck-down { position: sticky; bottom: 6px; align-self: flex-end; height: 0; overflow: visible; z-index: 3; }
+.ck-down button { position: absolute; right: 4px; bottom: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #1f2937; border: 1px solid rgba(255,255,255,.25); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.5); animation: ckFade .25s ease; }
+.ck-down button span { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #ef4444; font-size: 10px; font-weight: 800; line-height: 18px; text-align: center; } .ck-down button span:empty { display: none; }
+.ck-react { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.3); font-size: 12px; animation: ckInR .3s ease; }
+.ck-meta button.liked { color: #f87171; opacity: 1; } .ck-nomatch { text-align: center; opacity: .6; font-size: 12px; padding: 20px; }
+
 .ck-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
 .ck-day { align-self: center; margin: 8px 0 4px; }
 .ck-day span { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #cbd5e1; background: rgba(255,255,255,0.08); animation: ckFade .4s ease; }
@@ -1008,6 +1017,7 @@ button[onclick^="joinTournament"]::after { content: ''; position: absolute; top:
             <i class="fa-solid fa-headset text-2xl text-white"></i>
             <div><b>Support Chat</b><p>Send messages, files and voice</p></div>
             <div class="ck-hb">
+                <button onclick="CK.toggleSearch(document.getElementById('chatMessages'))" aria-label="Search chat"><i class="fa-solid fa-magnifying-glass"></i></button>
                 <button onclick="CK.copyChat(document.getElementById('chatMessages'))" aria-label="Copy full chat"><i class="fa-regular fa-copy"></i></button>
                 <button onclick="closeChat()" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -3131,6 +3141,9 @@ function resetReceipt(){
     document.getElementById('receiptHint').innerHTML = '<i class="fa-solid fa-receipt"></i> Upload Payment Receipt';
 }
 
+// Same ID, same key: letters are capital, spaces are removed, and characters Firebase does not allow are replaced
+function tidKey(tid){ return String(tid || '').trim().toUpperCase().replace(/\s+/g, '').replace(/[.#$\[\]\/]/g, '_'); }
+
 function submitDeposit(){
     const btn = document.getElementById('depositBtn');
     if(btn.classList.contains('auth-state')) return;
@@ -3146,21 +3159,31 @@ function submitDeposit(){
 
     if(!receiptImage) return invalidInput(btn, 'Submit', ['receiptBox'], 'Please upload your payment receipt');
 
-    submitWithTick(btn, 'Submit', ()=>{
-        // The request and its receipt are saved together
+    submitWithTick(btn, 'Submit', async ()=>{
         const key = db.ref('deposits').push().key;
-        return db.ref().update({
-            ['deposits/' + key]: {
-                user_id: currentUser.uid,
-                amount: amount,
-                transaction_id: tid,
-                payment_method: method,
-                has_receipt: true,
-                status: 'pending',
-                created_at: Date.now()
-            },
-            ['receipts/' + key]: { user_id: currentUser.uid, image: receiptImage, created_at: Date.now() }
-        });
+        // One Transaction ID can be used only once while its deposit is pending or approved.
+        // If the admin rejects that deposit, the admin panel frees the ID again.
+        const tidRef = db.ref('deposit_tids/' + tidKey(tid));
+        const claim = await tidRef.transaction(cur => cur ? undefined : { deposit_id: key, user_id: currentUser.uid, status: 'pending', tid: tid, at: Date.now() });
+        if(!claim.committed) throw new Error('This Transaction ID (TID) was already used for another deposit. It can be used again only if the admin rejects that deposit.');
+        try {
+            // The request and its receipt are saved together
+            await db.ref().update({
+                ['deposits/' + key]: {
+                    user_id: currentUser.uid,
+                    amount: amount,
+                    transaction_id: tid,
+                    payment_method: method,
+                    has_receipt: true,
+                    status: 'pending',
+                    created_at: Date.now()
+                },
+                ['receipts/' + key]: { user_id: currentUser.uid, image: receiptImage, created_at: Date.now() }
+            });
+        } catch(e){
+            await tidRef.remove().catch(()=>{});
+            throw e;
+        }
     }, ()=>{
         closeDepositModal();
         resetReceipt();
@@ -3303,9 +3326,12 @@ const CK = (function(){
             if(t) body += '<div class="ck-text">' + linkify(esc(t)) + '</div>';
         }
         const canDel = !m.deleted && (ctx && (ctx.role === 'admin' || m.from === 'user'));
+        const side = ctx && ctx.role === 'user' ? 'user' : 'admin', liked = !!(m.react && m.react[side]);
+        const nReact = m.react ? Object.values(m.react).filter(Boolean).length : 0;
         const tick = o.mine ? '<i class="fa-solid ' + (o.seen ? 'fa-check-double seen' : 'fa-check') + ' ck-tick' + (o.seen ? ' seen' : '') + '" title="' + (o.seen ? 'Seen' : 'Sent') + '"></i>' : '';
+        if(!m.deleted && nReact) body += '<div class="ck-react">\u2764\uFE0F' + (nReact > 1 ? ' ' + nReact : '') + '</div>';
         body += '<div class="ck-meta"><span class="ck-t">' + fmtTime(m.created_at) + '</span>' +
-            (m.deleted ? '' : '<button data-ck="reply" title="Reply"><i class="fa-solid fa-reply"></i></button><button data-ck="copy" title="Copy message"><i class="fa-regular fa-copy"></i></button>') +
+            (m.deleted ? '' : '<button data-ck="react" class="' + (liked ? 'liked' : '') + '" title="Like"><i class="fa-' + (liked ? 'solid' : 'regular') + ' fa-heart"></i></button><button data-ck="reply" title="Reply"><i class="fa-solid fa-reply"></i></button><button data-ck="copy" title="Copy message"><i class="fa-regular fa-copy"></i></button>') +
             (canDel ? '<button data-ck="del" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' : '') + tick + '</div>';
         el.innerHTML = body;
         return el;
@@ -3317,6 +3343,10 @@ const CK = (function(){
             box._ck = { els: {}, seen: new Set(), first: true, msgs: {}, o: o };
             box.classList.add('ck-list');
             box.addEventListener('click', onClick);
+            const dn = document.createElement('div'); dn.className = 'ck-down ck-h'; dn.innerHTML = '<button type="button" aria-label="Go to the latest message"><i class="fa-solid fa-chevron-down"></i><span></span></button>';
+            dn.firstChild.addEventListener('click', () => { box.scrollTop = box.scrollHeight; });
+            box._ck.down = dn; box._ck.q = ''; box._ck.newCount = 0;
+            box.addEventListener('scroll', () => updDown(box));
             ['dragover', 'dragenter'].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.add('ck-dropping'); }));
             ['dragleave', 'drop'].forEach(ev => box.addEventListener(ev, () => box.classList.remove('ck-dropping')));
             box.addEventListener('drop', e => { e.preventDefault(); if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
@@ -3326,9 +3356,10 @@ const CK = (function(){
         const meta = o.meta || {};
         const near = box.scrollHeight - box.scrollTop - box.clientHeight < 140, prevTop = box.scrollTop, wasFirst = st.first;
         st.msgs = {}; st.list = list;
-        const nodes = [], keep = {}; let lastDay = '';
+        const nodes = [], keep = {}; let lastDay = '', newOthers = 0;
         list.forEach(([key, m]) => {
             st.msgs[key] = m;
+            if(st.q && !matchMsg(m, st.q)){ st.seen.add(key); return; }
             const d = new Date(m.created_at).toDateString();
             if(d !== lastDay){ lastDay = d; const s = document.createElement('div'); s.className = 'ck-day'; s.innerHTML = '<span>' + esc(dayLabel(m.created_at)) + '</span>'; nodes.push(s); }
             const mine = o.me === 'user' ? m.from === 'user' : m.from === 'admin';
@@ -3337,17 +3368,20 @@ const CK = (function(){
             if(!mine) tag = o.me === 'user' ? (m.by === 'manager' ? 'Manager' : 'Admin') : (o.theirName || 'Player');
             else if(o.me === 'admin' && m.by === 'manager' && ctx && ctx.by !== 'manager') tag = 'Manager';
             else if(o.me === 'admin' && m.by === 'admin' && ctx && ctx.by === 'manager') tag = 'Admin';
-            const sig = [m.deleted ? 1 : 0, seen ? 1 : 0, m.text, m.caption || '', m.dur || '', m.fname || '', tag].join('|');
+            const sig = [m.deleted ? 1 : 0, seen ? 1 : 0, m.text, m.caption || '', m.dur || '', m.fname || '', tag, JSON.stringify(m.react || null)].join('|');
             let el = st.els[key];
             if(!el || el.dataset.sig !== sig){
                 el = make(key, m, { mine: mine, seen: seen, tag: tag, fresh: !st.seen.has(key) && !wasFirst });
                 el.dataset.sig = sig; el._new = true;
+                if(!mine && !st.seen.has(key) && !wasFirst) newOthers++;
             }
             keep[key] = el; nodes.push(el); st.seen.add(key);
         });
         st.els = keep; st.first = false;
-        if(!nodes.length){ box.innerHTML = o.empty || ''; return; }
+        if(!nodes.length){ box.innerHTML = st.q ? '<p class="ck-nomatch">No messages found</p>' : (o.empty || ''); return; }
         box.replaceChildren.apply(box, nodes);
+        box.appendChild(st.down);
+        if(!near && newOthers) st.newCount += newOthers;
         box.scrollTop = (near || wasFirst) ? box.scrollHeight : prevTop;
         // small pictures show by themselves (last 20 messages only)
         list.slice(-20).forEach(([key, m]) => {
@@ -3358,6 +3392,27 @@ const CK = (function(){
             if(el) el._new = false;
         });
         if(near) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
+        updDown(box);
+    }
+    function matchMsg(m, q){ return [m.text, m.caption, m.fname, m.reply && m.reply.text].some(v => v && String(v).toLowerCase().indexOf(q) > -1); }
+    function updDown(box){
+        const st = box._ck; if(!st || !st.down) return;
+        const near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+        if(near) st.newCount = 0;
+        st.down.classList.toggle('ck-h', near);
+        st.down.firstChild.lastChild.textContent = st.newCount ? String(st.newCount) : '';
+    }
+    function toggleSearch(box){
+        const st = box && box._ck; if(!st) return;
+        let bar = box.previousElementSibling; if(bar && !bar.classList.contains('ck-search')) bar = null;
+        if(bar){ bar.remove(); st.q = ''; sync(box, st.list, st.o); return; }
+        bar = document.createElement('div'); bar.className = 'ck-search';
+        bar.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Search in this chat..." autocomplete="off"><span></span><button type="button" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>';
+        box.parentNode.insertBefore(bar, box);
+        const inp = bar.querySelector('input');
+        inp.addEventListener('input', () => { st.q = inp.value.trim().toLowerCase(); sync(box, st.list, st.o); bar.querySelector('span').textContent = st.q ? box.querySelectorAll('.ck-msg').length + ' found' : ''; });
+        bar.querySelector('button').addEventListener('click', () => toggleSearch(box));
+        inp.focus();
     }
 
     /* ---------- file data (stored apart from the message so lists stay light) ---------- */
@@ -3444,6 +3499,7 @@ const CK = (function(){
             const vv = voiceEl(key); if(vv) vv.querySelector('.ck-vt').textContent = fmtDur(a.currentTime);
         });
         a.addEventListener('ended', () => { if(cur && cur.key === key) stopAudio(); });
+        a.addEventListener('error', () => { toast('This voice message cannot be played on this browser'); if(cur && cur.key === key) stopAudio(); });
         a.play().catch(() => toast('Cannot play this voice message'));
     }
 
@@ -3466,6 +3522,7 @@ const CK = (function(){
         else if(act === 'dl'){ t.classList.add('ck-loading'); loadData(key).then(u => { t.classList.remove('ck-loading'); download(u, m.fname); }, er => { t.classList.remove('ck-loading'); toast(er.message); }); }
         else if(act === 'copyfile'){ t.classList.add('ck-loading'); loadData(key).then(u => { t.classList.remove('ck-loading'); copyText(decodeText(u), 'File text copied'); }, er => { t.classList.remove('ck-loading'); toast(er.message); }); }
         else if(act === 'copy') copyText(m.type === 'file' ? (m.caption || 'File: ' + m.fname) : m.type === 'voice' ? 'Voice message ' + fmtDur(num(m.dur)) : (m.text || ''));
+        else if(act === 'react'){ const side = ctx.role === 'user' ? 'user' : 'admin', up = {}; up['chats/' + ctx.uid() + '/messages/' + key + '/react/' + side] = (m.react && m.react[side]) ? null : '\u2764\uFE0F'; db.ref().update(up).catch(e => toast('Not saved: ' + e.message)); }
         else if(act === 'reply') setReply({ key: key, name: nameOf(m), text: String(previewOf(m) || '').slice(0, 140) });
         else if(act === 'del'){
             if(!t.classList.contains('sure')){ t.classList.add('sure'); t.innerHTML = '<i class="fa-solid fa-trash-can"></i> Sure?'; setTimeout(() => { if(t.isConnected){ t.classList.remove('sure'); t.innerHTML = '<i class="fa-regular fa-trash-can"></i>'; } }, 2500); }
@@ -3593,26 +3650,33 @@ const CK = (function(){
         if(!navigator.mediaDevices || !window.MediaRecorder) return toast(window.isSecureContext === false ? 'Voice messages need a secure (https) connection' : 'Voice recording is not supported on this browser');
         let stream;
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        catch(e){ return toast('Allow the microphone to record a voice message'); }
-        const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-        const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+        catch(e){ return toast(e && e.name === 'NotFoundError' ? 'No microphone was found on this device' : e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Microphone is blocked. Allow it in the browser settings (lock icon near the address bar), then try again' : 'Microphone error: ' + ((e && e.name) || 'unknown')); }
+        const mime = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+        let mr;
+        try { mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+        catch(e){ try { mr = new MediaRecorder(stream); } catch(e2){ stream.getTracks().forEach(t => t.stop()); return toast('Voice recording is not supported on this phone'); } }
         const r = rec = { mr: mr, stream: stream, chunks: [], t0: Date.now(), cancel: false, mime: mr.mimeType || mime || 'audio/webm', timer: null };
         mr.ondataavailable = e => { if(e.data && e.data.size) r.chunks.push(e.data); };
         mr.onstop = async () => {
             stream.getTracks().forEach(t => t.stop()); clearInterval(r.timer); rec = null; recUi(false);
             if(r.cancel || !ctx) return;
             const dur = Math.max(1, Math.round((Date.now() - r.t0) / 1000)), blob = new Blob(r.chunks, { type: r.mime });
-            if(blob.size < 600) return toast('Recording is too short');
+            if(!blob.size) return toast('No sound was recorded. Check that the microphone works and try again.');
             try { const dataUrl = await readFile(blob, r.mime); pendingVoice = { dur: dur, size: blob.size, dataUrl: dataUrl, type: r.mime }; await (window.ckSend || doSend)(); }
             catch(e){ toast('Voice message failed: ' + e.message); }
         };
-        mr.start(250); recUi(true);
+        mr.start(); recUi(true);
         r.timer = setInterval(() => {
             const s = (Date.now() - r.t0) / 1000; const t = $('ckRecT'); if(t) t.textContent = fmtDur(s);
             if(s >= MAX_VOICE) stopRec(false);
         }, 250);
     }
-    function stopRec(cancel){ if(!rec) return; rec.cancel = !!cancel; try { rec.mr.stop(); } catch(e){} }
+    function stopRec(cancel){
+        if(!rec) return;
+        rec.cancel = !!cancel;
+        try { if(rec.mr.state === 'recording') rec.mr.requestData(); } catch(e){}
+        try { rec.mr.stop(); } catch(e){}
+    }
     function recUi(on){
         const row = $('ckRow'), bar = $('ckRec'); if(!row) return;
         row.classList.toggle('ck-h', on); bar.classList.toggle('ck-h', !on);
@@ -3681,7 +3745,7 @@ const CK = (function(){
         download(url, (name || 'chat') + '.txt'); setTimeout(() => URL.revokeObjectURL(url), 4000); toast('Chat saved as a .txt file');
     }
 
-    return { sync: sync, mount: mount, reset: reset, send: doSend, del: doDelete, copyChat: copyChat, saveChat: saveChat, copyText: copyText, toast: toast, resetBox: box => { if(box){ box._ck = null; } } };
+    return { sync: sync, mount: mount, reset: reset, send: doSend, del: doDelete, copyChat: copyChat, saveChat: saveChat, copyText: copyText, toast: toast, toggleSearch: toggleSearch, resetBox: box => { if(box){ box._ck = null; const p = box.previousElementSibling; if(p && p.classList.contains('ck-search')) p.remove(); } } };
 })();
 // Hooks the panels can wrap (the manager panel logs them)
 function ckSend(){ return CK.send(); }
