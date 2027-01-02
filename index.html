@@ -350,6 +350,10 @@ body { padding-bottom: 110px !important; }
 .chat-head .ck-hb { margin-left: auto; display: flex; gap: 8px; } .chat-head .ck-hb button { margin-left: 0; }
 #chatMessages { padding: 12px; }
 /* ===== Chat Kit (files, voice, copy, reply, emoji) ===== */
+.ck-live i { animation: none; transform: scaleY(.12); transition: transform .08s linear; } .ck-live.fake i { animation: ckBar .8s ease-in-out infinite; }
+.ck-rechint { margin-bottom: 6px; padding: 6px 10px; border-radius: 10px; background: rgba(239,68,68,.2); color: #fecaca; font-size: 12px; animation: ckSlide .2s ease; }
+#ckPrev.playing .ck-play { animation: ckPulse 1.2s infinite; } #ckPrev .ck-vt { min-width: 36px; }
+
 .ck-search { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.07); animation: ckSlide .2s ease; }
 .ck-search input { flex: 1; min-width: 0; width: auto; margin: 0; padding: 4px 0; background: none; border: 0; outline: none; color: #fff; font-size: 14px; }
 .ck-search span { font-size: 11px; opacity: .7; white-space: nowrap; } .ck-search button { opacity: .75; min-width: 28px; min-height: 28px; }
@@ -3641,36 +3645,76 @@ const CK = (function(){
         } catch(e){
             if(!voice && files.length && !input.value) input.value = text;
             if(ctx && ctx.error) ctx.error('Message not sent: ' + e.message); else toast('Message not sent: ' + e.message);
-        } finally { sending = false; showSending(false); syncAct(); }
+        } finally { sending = false; showSending(false); syncAct(); if(voice) hidePreview(); }
     }
 
     /* ---------- voice recording ---------- */
+    let prevAudio = null;
+    function micError(e){
+        const n = e && e.name;
+        return toast(n === 'NotFoundError' ? 'No microphone was found on this device' : (n === 'NotAllowedError' || n === 'SecurityError') ? 'Microphone is blocked. Allow it in the browser settings (lock icon near the address bar), then try again' : n === 'NotReadableError' ? 'The microphone is being used by another app. Close it and try again' : 'Microphone error: ' + (n || 'unknown'));
+    }
     async function startRec(){
-        if(rec) return;
+        if(rec || recStarting) return;
         if(!navigator.mediaDevices || !window.MediaRecorder) return toast(window.isSecureContext === false ? 'Voice messages need a secure (https) connection' : 'Voice recording is not supported on this browser');
+        recStarting = true;
         let stream;
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        catch(e){ return toast(e && e.name === 'NotFoundError' ? 'No microphone was found on this device' : e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Microphone is blocked. Allow it in the browser settings (lock icon near the address bar), then try again' : 'Microphone error: ' + ((e && e.name) || 'unknown')); }
-        const mime = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+        try {
+            try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+            catch(e){
+                if(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'NotFoundError')) throw e;
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+        } catch(e){ recStarting = false; return micError(e); }
+        const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
         let mr;
         try { mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
-        catch(e){ try { mr = new MediaRecorder(stream); } catch(e2){ stream.getTracks().forEach(t => t.stop()); return toast('Voice recording is not supported on this phone'); } }
-        const r = rec = { mr: mr, stream: stream, chunks: [], t0: Date.now(), cancel: false, mime: mr.mimeType || mime || 'audio/webm', timer: null };
+        catch(e){ try { mr = new MediaRecorder(stream); } catch(e2){ stream.getTracks().forEach(t => t.stop()); recStarting = false; return toast('Voice recording is not supported on this phone'); } }
+        // Real microphone level: the bars move only when the microphone hears something
+        let ac = null, an = null;
+        try {
+            ac = new (window.AudioContext || window.webkitAudioContext)();
+            an = ac.createAnalyser(); an.fftSize = 512;
+            ac.createMediaStreamSource(stream).connect(an);
+            if(ac.state === 'suspended') ac.resume();
+        } catch(e){ ac = null; an = null; }
+        const r = rec = { mr: mr, stream: stream, chunks: [], t0: Date.now(), cancel: false, mime: mr.mimeType || mime || 'audio/webm', timer: null, raf: 0, ac: ac, peak: 0 };
+        recStarting = false;
         mr.ondataavailable = e => { if(e.data && e.data.size) r.chunks.push(e.data); };
+        mr.onerror = () => toast('Recording error. Please try again');
         mr.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop()); clearInterval(r.timer); rec = null; recUi(false);
+            cancelAnimationFrame(r.raf); clearInterval(r.timer);
+            stream.getTracks().forEach(t => t.stop());
+            try { if(r.ac) r.ac.close(); } catch(e){}
+            rec = null; recUi(false);
             if(r.cancel || !ctx) return;
             const dur = Math.max(1, Math.round((Date.now() - r.t0) / 1000)), blob = new Blob(r.chunks, { type: r.mime });
             if(!blob.size) return toast('No sound was recorded. Check that the microphone works and try again.');
-            try { const dataUrl = await readFile(blob, r.mime); pendingVoice = { dur: dur, size: blob.size, dataUrl: dataUrl, type: r.mime }; await (window.ckSend || doSend)(); }
+            if(r.ac && r.peak < 0.02) return toast('The microphone did not hear any voice. Speak closer to the phone, check the microphone volume, then try again.');
+            try { const dataUrl = await readFile(blob, r.mime); pendingVoice = { dur: dur, size: blob.size, dataUrl: dataUrl, type: r.mime }; showPreview(); }
             catch(e){ toast('Voice message failed: ' + e.message); }
         };
-        mr.start(); recUi(true);
+        mr.start(1000); recUi(true);
+        const live = document.querySelector('#ckRec .ck-live'); if(live) live.classList.toggle('fake', !an);
+        const bars = document.querySelectorAll('#ckRec .ck-live i'), td = an ? new Uint8Array(an.fftSize) : null, fd = an ? new Uint8Array(an.frequencyBinCount) : null;
+        (function loop(){
+            if(rec !== r) return;
+            if(an){
+                an.getByteTimeDomainData(td);
+                let m = 0; for(let i = 0; i < td.length; i++){ const v = Math.abs(td[i] - 128) / 128; if(v > m) m = v; }
+                if(m > r.peak) r.peak = m;
+                an.getByteFrequencyData(fd);
+                bars.forEach((b, i) => { b.style.transform = 'scaleY(' + Math.max(.12, Math.min(1, fd[i + 1] / 255 * 1.6)) + ')'; });
+                const hint = $('ckRecHint'); if(hint) hint.classList.toggle('ck-h', !((Date.now() - r.t0) > 1500 && r.peak < 0.02));
+            }
+            r.raf = requestAnimationFrame(loop);
+        })();
         r.timer = setInterval(() => {
             const s = (Date.now() - r.t0) / 1000; const t = $('ckRecT'); if(t) t.textContent = fmtDur(s);
             if(s >= MAX_VOICE) stopRec(false);
         }, 250);
     }
+    let recStarting = false;
     function stopRec(cancel){
         if(!rec) return;
         rec.cancel = !!cancel;
@@ -3680,7 +3724,38 @@ const CK = (function(){
     function recUi(on){
         const row = $('ckRow'), bar = $('ckRec'); if(!row) return;
         row.classList.toggle('ck-h', on); bar.classList.toggle('ck-h', !on);
+        if(!on){ const h = $('ckRecHint'); if(h) h.classList.add('ck-h'); }
         if(on) $('ckRecT').textContent = '0:00';
+    }
+    /* Listen to the recording before sending it */
+    function showPreview(){
+        const row = $('ckRow'), pv = $('ckPrev'); if(!row || !pv || !pendingVoice) return;
+        row.classList.add('ck-h'); pv.classList.remove('ck-h');
+        let seed = 11 + pendingVoice.size, bars = '';
+        for(let i = 0; i < 28; i++){ seed = (seed * 1664525 + 1013904223) >>> 0; bars += '<i style="height:' + (22 + (seed >>> 16) % 78) + '%"></i>'; }
+        pv.querySelector('.ck-wave').innerHTML = bars;
+        $('ckPrevT').textContent = fmtDur(pendingVoice.dur);
+        paintPrev(0, false);
+        prevAudio = new Audio(pendingVoice.dataUrl);
+        const a = prevAudio, total = () => pendingVoice ? pendingVoice.dur : (a.duration || 1);
+        a.addEventListener('play', () => paintPrev(a.currentTime / total(), true));
+        a.addEventListener('pause', () => { if(!a.ended) paintPrev(a.currentTime / total(), false); });
+        a.addEventListener('timeupdate', () => { paintPrev(Math.min(1, a.currentTime / total()), !a.paused); $('ckPrevT').textContent = fmtDur(a.currentTime); });
+        a.addEventListener('ended', () => { paintPrev(0, false); if($('ckPrevT') && pendingVoice) $('ckPrevT').textContent = fmtDur(pendingVoice.dur); });
+        a.addEventListener('error', () => toast('Cannot play the preview. You can still send it.'));
+    }
+    function paintPrev(ratio, playing){
+        const pv = $('ckPrev'); if(!pv) return;
+        const bars = pv.querySelectorAll('.ck-wave i'), n = Math.round(ratio * bars.length);
+        bars.forEach((b, i) => b.classList.toggle('on', i < n));
+        pv.classList.toggle('playing', !!playing);
+        pv.querySelector('.ck-play i').className = 'fa-solid ' + (playing ? 'fa-pause' : 'fa-play');
+    }
+    function hidePreview(){
+        if(prevAudio){ try { prevAudio.pause(); } catch(e){} prevAudio = null; }
+        const row = $('ckRow'), pv = $('ckPrev');
+        if(pv) pv.classList.add('ck-h');
+        if(row && !rec) row.classList.remove('ck-h');
     }
 
     /* ---------- mount ---------- */
@@ -3696,8 +3771,9 @@ const CK = (function(){
             '<button class="ck-ib" data-c="attach" type="button" aria-label="Attach a file"><i class="fa-solid fa-paperclip"></i></button>' +
             '<textarea id="ckInput" rows="1" maxlength="4000" placeholder="Type a message..." autocomplete="off"></textarea>' +
             '<button class="ck-act mic" id="ckAct" data-c="act" data-mode="mic" type="button" aria-label="Record voice message"><i class="fa-solid fa-microphone"></i></button></div>' +
-            '<div class="ck-recbar ck-h" id="ckRec"><button class="ck-ib" data-c="reccancel" type="button" aria-label="Cancel recording"><i class="fa-solid fa-trash"></i></button><span class="ck-dot"></span><b id="ckRecT">0:00</b>' +
-            '<div class="ck-live">' + '<i></i>'.repeat(18) + '</div><button class="ck-act" data-c="recsend" type="button" aria-label="Send voice message"><i class="fa-solid fa-paper-plane"></i></button></div>' +
+            '<div class="ck-rechint ck-h" id="ckRecHint">Cannot hear you. Speak louder or check the microphone.</div><div class="ck-recbar ck-h" id="ckRec"><button class="ck-ib" data-c="reccancel" type="button" aria-label="Cancel recording"><i class="fa-solid fa-trash"></i></button><span class="ck-dot"></span><b id="ckRecT">0:00</b>' +
+            '<div class="ck-live">' + '<i></i>'.repeat(18) + '</div><button class="ck-act" data-c="recsend" type="button" aria-label="Stop recording"><i class="fa-solid fa-stop"></i></button></div>' +
+            '<div class="ck-recbar ck-h" id="ckPrev"><button class="ck-ib" data-c="prevdel" type="button" aria-label="Delete the recording"><i class="fa-solid fa-trash"></i></button><button class="ck-play" data-c="prevplay" type="button" aria-label="Listen"><i class="fa-solid fa-play"></i></button><div class="ck-wave"></div><span class="ck-vt" id="ckPrevT">0:00</span><button class="ck-act" data-c="prevsend" type="button" aria-label="Send voice message"><i class="fa-solid fa-paper-plane"></i></button></div>' +
             '<input type="file" id="ckFile" multiple style="display:none">';
         const input = $('ckInput');
         input.addEventListener('input', () => { grow(); syncAct(); });
@@ -3715,7 +3791,10 @@ const CK = (function(){
             else if(c === 'noreply') setReply(null);
             else if(c === 'quick'){ const i = $('ckInput'); i.value = ctx.quick[num(b.dataset.i)]; i.focus(); grow(); syncAct(); }
             else if(c === 'reccancel') stopRec(true);
-            else if(c === 'recsend') stopRec(false);
+            else if(c === 'recsend'){ if(rec && Date.now() - rec.t0 < 600) toast('Speak first, then tap stop'); else stopRec(false); }
+            else if(c === 'prevplay'){ if(prevAudio){ if(prevAudio.paused) prevAudio.play().catch(() => toast('Cannot play the preview')); else prevAudio.pause(); } }
+            else if(c === 'prevdel'){ pendingVoice = null; hidePreview(); }
+            else if(c === 'prevsend') (window.ckSend || doSend)();
         });
         el.addEventListener('dragover', e => e.preventDefault());
         el.addEventListener('drop', e => { e.preventDefault(); if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
@@ -3723,6 +3802,7 @@ const CK = (function(){
     function reset(){
         if(rec){ rec.cancel = true; try { rec.mr.stop(); } catch(e){} }
         stopAudio();
+        if(prevAudio){ try { prevAudio.pause(); } catch(e){} prevAudio = null; }
         tray.forEach(x => { if(x.url) URL.revokeObjectURL(x.url); });
         tray = []; replyTo = null; pendingVoice = null; sending = false; ctx = null;
         document.querySelectorAll('.ck-lightbox').forEach(n => n.remove());
